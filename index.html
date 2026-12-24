@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Летопись Старого Света</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1b18' stroke='%23d4af37' stroke-width='4'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='36'>🚩</text></svg>">
-    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="style.css?v=3.2">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -58,7 +58,7 @@
 
         <div>
             <div class="section-title">
-                <span>3. Фракции (ПКМ — ред.)</span>
+                <span>3. Фракции</span>
                 <button class="btn btn-sm" onclick="openFactionModal()">+ Новая</button>
             </div>
             <div class="search-wrap">
@@ -73,7 +73,7 @@
         </div>
 
         <div>
-            <div class="section-title"><span>4. Флажки и хроника (ПКМ — ред.)</span></div>
+            <div class="section-title"><span>4. Флажки и хроника</span></div>
             <div class="stats-bar" id="readingStats">
                 <div class="stat-col"><span>✅ Прочитано</span><b id="statRead">0</b></div>
                 <div class="stat-col"><span>📖 Читаю</span><b id="statReading">0</b></div>
@@ -169,6 +169,7 @@
         <div class="form-group"><label>Название фракции</label><input type="text" id="facNameInput"></div>
         <div class="form-group"><label>Цвет на карте</label><input type="color" id="facColorInput" value="#d97706" style="height:36px; padding:2px; cursor:pointer;"></div>
         <div class="modal-actions">
+            <button class="btn btn-danger" id="deleteFactionBtn" onclick="deleteCurrentFaction()" style="width:auto;">Удалить</button>
             <div style="display:flex; gap:8px; margin-left:auto;">
                 <button class="btn" onclick="closeModal('factionModal')" style="width:auto;">Отмена</button>
                 <button class="btn active" onclick="saveFaction()" style="width:auto;">Сохранить</button>
@@ -221,7 +222,7 @@
     </div>
 </div>
 
-<script src="provinces.js?v=1.2"></script>
+<script src="provinces.js?v=3.2"></script>
 <script src="data.js?v=1.0"></script>
 <script src="tools.js?v=1.0"></script>
 <script src="app.js?v=3.0"></script>

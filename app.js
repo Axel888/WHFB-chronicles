@@ -399,13 +399,12 @@ function renderFactions() {
 
         const item = document.createElement('div');
         item.className = 'list-item' + (state.selectedFaction === f.id ? ' selected' : '');
-        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${f.color}"></div><span title="${f.name}">${f.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span><span class="del-btn" onclick="confirmDeleteFaction(event, '${f.id}')">✕</span></div>`;
+        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${f.color}"></div><span title="${f.name}">${f.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
         item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openFactionModal(f); };
         item.onclick = () => {
             state.selectedFaction = (state.selectedFaction === f.id) ? null : f.id;
             renderFactions(); renderVectorProvinces(); renderPins();
         };
-        item.oncontextmenu = (e) => { e.preventDefault(); openFactionModal(f); };
         list.appendChild(item);
     });
 }
@@ -415,6 +414,7 @@ function openFactionModal(faction = null) {
     document.getElementById('factionModalTitle').textContent = faction ? 'Редактировать фракцию' : 'Новая фракция';
     document.getElementById('facNameInput').value = faction ? faction.name : '';
     document.getElementById('facColorInput').value = faction ? faction.color : '#d97706';
+    document.getElementById('deleteFactionBtn').style.display = faction ? 'block' : 'none';
     document.getElementById('factionModal').style.display = 'flex';
     document.getElementById('facNameInput').focus();
 }
@@ -423,7 +423,8 @@ function saveFaction() {
     const name = document.getElementById('facNameInput').value.trim();
     const color = document.getElementById('facColorInput').value;
     if (!name) return;
-    if (state.editingFactionId) {
+    const isEdit = Boolean(state.editingFactionId);
+    if (isEdit) {
         const fac = state.factions.find(f => f.id === state.editingFactionId);
         fac.name = name; fac.color = color;
     } else {
@@ -432,10 +433,13 @@ function saveFaction() {
         state.selectedFaction = id;
     }
     saveState(); renderFactions(); renderVectorProvinces(); renderPins(); closeModal('factionModal');
+    showToast(isEdit ? 'Фракция обновлена' : 'Фракция добавлена');
 }
 
-function confirmDeleteFaction(e, id) {
-    e.stopPropagation();
+function deleteCurrentFaction() {
+    const id = state.editingFactionId;
+    if (!id) return;
+    if (state.factions.length <= 1) return showToast('Нельзя удалить последнюю фракцию');
     const fac = state.factions.find(f => f.id === id);
     openConfirm(`Удалить фракцию «${fac.name}» и стереть её заливку со всех эпох?`, () => {
         pushHistory();
@@ -449,6 +453,8 @@ function confirmDeleteFaction(e, id) {
         state.factions = state.factions.filter(f => f.id !== id);
         if (state.selectedFaction === id) state.selectedFaction = null;
         saveState(); renderFactions(); renderVectorProvinces(); renderPins();
+        closeModal('factionModal');
+        showToast('Фракция удалена');
     });
 }
 
@@ -685,10 +691,6 @@ function renderPinsList() {
         item.onclick = () => {
             focusOnPin(pin);
             if (IS_MOBILE && sidebarEl) sidebarEl.classList.remove('open');
-        };
-        item.oncontextmenu = (e) => {
-            e.preventDefault();
-            openEditPinModal(pin);
         };
         box.appendChild(item);
     });
