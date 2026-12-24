@@ -52,7 +52,7 @@ async function init() {
     renderLabels();
 
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = '1 палец — двигать, 2 пальца — масштаб, ☰ — меню';
+        document.getElementById('statusBar').textContent = '2 пальца — двигать и зум, удержание — перенос метки';
         const fillHint = document.querySelector('#fillBox div:last-child');
         if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
         document.querySelectorAll('.section-title span').forEach(sp => {
@@ -147,12 +147,18 @@ function closeModal(id) {
     document.getElementById(id).style.display = 'none';
 }
 
+let ignoreNextMapTap = false;
+
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('mousedown', (e) => {
         if (e.target === overlay) closeModal(overlay.id);
     });
     overlay.addEventListener('touchstart', (e) => {
-        if (e.target === overlay) closeModal(overlay.id);
+        if (e.target === overlay) {
+            e.stopPropagation();
+            ignoreNextMapTap = true;
+            closeModal(overlay.id);
+        }
     }, { passive: true });
 });
 
@@ -269,7 +275,10 @@ function applyProvinceAction(provId, isSingleClick = false) {
     }
 
     if (!state.selectedFaction) {
-        if (isSingleClick) showToast('Выберите фракцию в списке слева');
+        if (isSingleClick) {
+            showToast(IS_MOBILE ? 'Выберите фракцию в меню (☰)' : 'Выберите фракцию в списке слева');
+            if (IS_MOBILE && sidebarEl) sidebarEl.classList.add('open');
+        }
         return;
     }
 
@@ -642,9 +651,11 @@ function renderPins() {
                     if (draggedItem && draggedItem.obj === pin) {
                         isDragArmed = true;
                         el.classList.add('highlight');
+                        if (navigator.vibrate) navigator.vibrate(25);
+                        showToast('Перетащите флажок в нужное место');
                         pushHistory();
                     }
-                }, 300);
+                }, 220);
             }
         };
         el.onclick = (e) => {
@@ -818,9 +829,11 @@ function renderLabels() {
                         if (draggedItem && draggedItem.obj === lbl) {
                             isDragArmed = true;
                             el.style.opacity = '0.75';
+                            if (navigator.vibrate) navigator.vibrate(25);
+                            showToast('Перетащите подпись в нужное место');
                             pushHistory();
                         }
-                    }, 300);
+                    }, 220);
                 }
             };
             el.onclick = (e) => {
@@ -987,11 +1000,15 @@ if (mobileMenuBtn && sidebarEl) {
     }, { passive: true });
 }
 
-// Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
+// Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок + одновременное перемещение в любом режиме)
 let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
-let lastTouchX = 0, lastTouchY = 0, touchMoved = false;
+let lastTouchX = 0, lastTouchY = 0, lastPinchMidX = 0, lastPinchMidY = 0, touchMoved = false;
 
 mapContainer.addEventListener('touchstart', (e) => {
+    if (ignoreNextMapTap) {
+        ignoreNextMapTap = false;
+        return;
+    }
     if (e.touches.length === 1) {
         const t = e.touches[0];
         lastTouchX = t.clientX;
@@ -1002,7 +1019,11 @@ mapContainer.addEventListener('touchstart', (e) => {
             isTouchPanning = true;
         } else if (state.mode === 'fill') {
             if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
-            if (state.fillAction === 'add' && !state.selectedFaction) return showToast('Выберите фракцию в меню');
+            if (state.fillAction === 'add' && !state.selectedFaction) {
+                showToast('Выберите фракцию в меню (☰)');
+                if (sidebarEl) sidebarEl.classList.add('open');
+                return;
+            }
             isTouchPainting = true;
             strokeHistorySaved = false;
             const el = document.elementFromPoint(t.clientX, t.clientY);
@@ -1013,18 +1034,24 @@ mapContainer.addEventListener('touchstart', (e) => {
     } else if (e.touches.length === 2) {
         isTouchPanning = false;
         isTouchPainting = false;
+        clearTimeout(dragHoldTimer);
         if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         touchStartDist = Math.hypot(dx, dy);
         touchStartScale = scale;
+        lastPinchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        lastPinchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
     }
 }, { passive: true });
 
 mapContainer.addEventListener('touchmove', (e) => {
     if (e.touches.length === 1) {
         const t = e.touches[0];
-        if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 4) touchMoved = true;
+        if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 5) {
+            touchMoved = true;
+            if (!isDragArmed) clearTimeout(dragHoldTimer);
+        }
 
         if (draggedItem && isDragArmed) {
             e.preventDefault();
@@ -1057,8 +1084,16 @@ mapContainer.addEventListener('touchmove', (e) => {
     } else if (e.touches.length === 2 && touchStartDist > 0) {
         e.preventDefault();
         const rect = mapContainer.getBoundingClientRect();
-        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
-        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        const cx = midX - rect.left;
+        const cy = midY - rect.top;
+
+        // Одновременный сдвиг карты двумя пальцами в любом инструменте
+        panX += midX - lastPinchMidX;
+        panY += midY - lastPinchMidY;
+        lastPinchMidX = midX;
+        lastPinchMidY = midY;
 
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -1077,7 +1112,7 @@ mapContainer.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 mapContainer.addEventListener('touchend', (e) => {
-    if (!touchMoved && e.changedTouches.length === 1 && !isTouchPainting && !draggedItem) {
+    if (!touchMoved && e.changedTouches.length === 1 && !isTouchPainting && !draggedItem && !ignoreNextMapTap) {
         const t = e.changedTouches[0];
         const rect = baseCanvas.getBoundingClientRect();
         const x = Math.round((t.clientX - rect.left) / scale);

@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Летопись Старого Света</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1b18' stroke='%23d4af37' stroke-width='4'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='36'>🚩</text></svg>">
-    <link rel="stylesheet" href="style.css?v=2.1">
+    <link rel="stylesheet" href="style.css?v=2.2">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -116,6 +116,10 @@
     </div>
     <div id="labelsLayer"></div>
     <div id="pinsLayer"></div>
+    <div class="undo-fab">
+        <button onclick="undo()" title="Отменить">↩</button>
+        <button onclick="redo()" title="Вернуть">↪</button>
+    </div>
     <div class="zoom-fab">
         <button onclick="zoomByFactor(1.25)" title="Приблизить">+</button>
         <button onclick="zoomByFactor(0.8)" title="Отдалить">−</button>
@@ -213,7 +217,7 @@
 <script src="provinces.js?v=1.2"></script>
 <script src="data.js?v=1.0"></script>
 <script src="tools.js?v=1.0"></script>
-<script src="app.js?v=2.0"></script>
+<script src="app.js?v=2.2"></script>
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
