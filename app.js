@@ -6,6 +6,8 @@ let dragStartClientX = 0, dragStartClientY = 0;
 
 const mapContainer = document.getElementById('mapContainer');
 const mapWrapper = document.getElementById('mapWrapper');
+const IS_MOBILE = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+if (IS_MOBILE) document.body.classList.add('is-mobile');
 
 function migrateDefaultFactionColors() {
     const updates = {
@@ -48,6 +50,15 @@ async function init() {
     renderFactions();
     renderPins();
     renderLabels();
+
+    if (IS_MOBILE) {
+        document.getElementById('statusBar').textContent = '1 палец — двигать, 2 пальца — масштаб, ☰ — меню';
+        const fillHint = document.querySelector('#fillBox div:last-child');
+        if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
+        document.querySelectorAll('.section-title span').forEach(sp => {
+            sp.textContent = sp.textContent.replace(' (1–4)', '').replace(' (ПКМ — ред.)', '');
+        });
+    }
 
     const img = new Image();
     img.onload = () => setupCanvases(img);
@@ -135,6 +146,15 @@ function openConfirm(text, onConfirm) {
 function closeModal(id) {
     document.getElementById(id).style.display = 'none';
 }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('mousedown', (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+    });
+    overlay.addEventListener('touchstart', (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+    }, { passive: true });
+});
 
 function onSearchInput(inputId, clearId, renderFn) {
     const val = document.getElementById(inputId).value;
@@ -374,7 +394,8 @@ function renderFactions() {
 
         const item = document.createElement('div');
         item.className = 'list-item' + (state.selectedFaction === f.id ? ' selected' : '');
-        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${f.color}"></div><span title="${f.name}">${f.name}</span></div><span class="del-btn" onclick="confirmDeleteFaction(event, '${f.id}')">✕</span>`;
+        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${f.color}"></div><span title="${f.name}">${f.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span><span class="del-btn" onclick="confirmDeleteFaction(event, '${f.id}')">✕</span></div>`;
+        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openFactionModal(f); };
         item.onclick = () => {
             state.selectedFaction = (state.selectedFaction === f.id) ? null : f.id;
             renderFactions(); renderVectorProvinces(); renderPins();
@@ -610,6 +631,22 @@ function renderPins() {
                 }, 280);
             }
         };
+        el.ontouchstart = (e) => {
+            if (e.touches.length === 1) {
+                e.stopPropagation();
+                dragMoved = false;
+                isDragArmed = false;
+                draggedItem = { obj: pin, el };
+                clearTimeout(dragHoldTimer);
+                dragHoldTimer = setTimeout(() => {
+                    if (draggedItem && draggedItem.obj === pin) {
+                        isDragArmed = true;
+                        el.classList.add('highlight');
+                        pushHistory();
+                    }
+                }, 300);
+            }
+        };
         el.onclick = (e) => {
             e.stopPropagation();
             if (!dragMoved) openEditPinModal(pin);
@@ -635,8 +672,12 @@ function renderPinsList() {
         const fac = state.factions.find(f => f.id === pin.faction) || state.factions[0];
         const item = document.createElement('div');
         item.className = 'list-item';
-        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${fac.color}"></div><span title="ЛКМ — найти на карте, ПКМ — редактировать">${pin.name}</span></div>`;
-        item.onclick = () => focusOnPin(pin);
+        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${fac.color}"></div><span title="Найти на карте">${pin.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
+        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditPinModal(pin); };
+        item.onclick = () => {
+            focusOnPin(pin);
+            if (IS_MOBILE && sidebarEl) sidebarEl.classList.remove('open');
+        };
         item.oncontextmenu = (e) => {
             e.preventDefault();
             openEditPinModal(pin);
@@ -764,6 +805,22 @@ function renderLabels() {
                             pushHistory();
                         }
                     }, 280);
+                }
+            };
+            el.ontouchstart = (e) => {
+                if (e.touches.length === 1) {
+                    e.stopPropagation();
+                    dragMoved = false;
+                    isDragArmed = false;
+                    draggedItem = { obj: lbl, el };
+                    clearTimeout(dragHoldTimer);
+                    dragHoldTimer = setTimeout(() => {
+                        if (draggedItem && draggedItem.obj === lbl) {
+                            isDragArmed = true;
+                            el.style.opacity = '0.75';
+                            pushHistory();
+                        }
+                    }, 300);
                 }
             };
             el.onclick = (e) => {
@@ -904,6 +961,19 @@ window.addEventListener('keydown', (e) => {
 
 init();
 
+function zoomByFactor(factor) {
+    const cx = mapContainer.clientWidth / 2;
+    const cy = mapContainer.clientHeight / 2;
+    const fitScale = baseCanvas.width
+        ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
+        : 0.35;
+    const newScale = Math.min(Math.max(fitScale * 0.92, scale * factor), 6);
+    panX = cx - (cx - panX) * (newScale / scale);
+    panY = cy - (cy - panY) * (newScale / scale);
+    scale = newScale;
+    updateTransform();
+}
+
 // Мобильное меню-шторка
 const mobileMenuBtn = document.getElementById('mobileMenuToggle');
 const sidebarEl = document.querySelector('.sidebar');
@@ -917,19 +987,33 @@ if (mobileMenuBtn && sidebarEl) {
     }, { passive: true });
 }
 
-// Сенсорное управление: 1 палец = перемещение, 2 пальца = щипок (pinch-to-zoom)
-let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, lastTouchX = 0, lastTouchY = 0;
+// Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
+let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
+let lastTouchX = 0, lastTouchY = 0, touchMoved = false;
 
 mapContainer.addEventListener('touchstart', (e) => {
     if (e.touches.length === 1) {
+        const t = e.touches[0];
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+        touchMoved = false;
+
         if (state.mode === 'view') {
             isTouchPanning = true;
-            lastTouchX = e.touches[0].clientX;
-            lastTouchY = e.touches[0].clientY;
+        } else if (state.mode === 'fill') {
+            if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
+            if (state.fillAction === 'add' && !state.selectedFaction) return showToast('Выберите фракцию в меню');
+            isTouchPainting = true;
+            strokeHistorySaved = false;
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            if (el && el.id && el.id.startsWith('svg_')) {
+                applyProvinceAction(el.id.slice(4), true);
+            }
         }
     } else if (e.touches.length === 2) {
         isTouchPanning = false;
-        isPaintingProvinces = false;
+        isTouchPainting = false;
+        if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         touchStartDist = Math.hypot(dx, dy);
@@ -938,15 +1022,38 @@ mapContainer.addEventListener('touchstart', (e) => {
 }, { passive: true });
 
 mapContainer.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1 && isTouchPanning) {
-        e.preventDefault();
-        const tx = e.touches[0].clientX;
-        const ty = e.touches[0].clientY;
-        panX += tx - lastTouchX;
-        panY += ty - lastTouchY;
-        lastTouchX = tx;
-        lastTouchY = ty;
-        updateTransform();
+    if (e.touches.length === 1) {
+        const t = e.touches[0];
+        if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 4) touchMoved = true;
+
+        if (draggedItem && isDragArmed) {
+            e.preventDefault();
+            dragMoved = true;
+            const rect = baseCanvas.getBoundingClientRect();
+            const x = Math.round((t.clientX - rect.left) / scale);
+            const y = Math.round((t.clientY - rect.top) / scale);
+            draggedItem.obj.xPercent = Math.min(Math.max(0, +(x / baseCanvas.width * 100).toFixed(2)), 100);
+            draggedItem.obj.yPercent = Math.min(Math.max(0, +(y / baseCanvas.height * 100).toFixed(2)), 100);
+            draggedItem.el.dataset.xp = draggedItem.obj.xPercent;
+            draggedItem.el.dataset.yp = draggedItem.obj.yPercent;
+            syncOverlayPositions();
+            return;
+        }
+
+        if (isTouchPanning) {
+            e.preventDefault();
+            panX += t.clientX - lastTouchX;
+            panY += t.clientY - lastTouchY;
+            lastTouchX = t.clientX;
+            lastTouchY = t.clientY;
+            updateTransform();
+        } else if (isTouchPainting) {
+            e.preventDefault();
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            if (el && el.id && el.id.startsWith('svg_')) {
+                applyProvinceAction(el.id.slice(4), false);
+            }
+        }
     } else if (e.touches.length === 2 && touchStartDist > 0) {
         e.preventDefault();
         const rect = mapContainer.getBoundingClientRect();
@@ -969,7 +1076,31 @@ mapContainer.addEventListener('touchmove', (e) => {
     }
 }, { passive: false });
 
-mapContainer.addEventListener('touchend', () => {
+mapContainer.addEventListener('touchend', (e) => {
+    if (!touchMoved && e.changedTouches.length === 1 && !isTouchPainting && !draggedItem) {
+        const t = e.changedTouches[0];
+        const rect = baseCanvas.getBoundingClientRect();
+        const x = Math.round((t.clientX - rect.left) / scale);
+        const y = Math.round((t.clientY - rect.top) / scale);
+        if (state.mode === 'pin') {
+            openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+        } else if (state.mode === 'label') {
+            openNewLabelModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+        }
+    }
+    if (isTouchPainting && strokeHistorySaved) {
+        saveState();
+        strokeHistorySaved = false;
+    }
+    clearTimeout(dragHoldTimer);
+    if (draggedItem) {
+        draggedItem.el.classList.remove('highlight');
+        draggedItem.el.style.opacity = '';
+        if (dragMoved) saveState();
+        draggedItem = null;
+        isDragArmed = false;
+    }
     isTouchPanning = false;
+    isTouchPainting = false;
     touchStartDist = 0;
 });

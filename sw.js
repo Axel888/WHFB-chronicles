@@ -1,4 +1,4 @@
-const CACHE_NAME = 'warhammer-chronicles-v2';
+const CACHE_NAME = 'warhammer-chronicles-v4';
 const ASSETS = [
   './',
   './index.html',
