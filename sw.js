@@ -1,4 +1,4 @@
-const CACHE_NAME = 'warhammer-chronicles-v9';
+const CACHE_NAME = 'warhammer-chronicles-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const ASSETS = [
   './borders_baked_2x.webp',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo_hammer.png',
+  'https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap'
 ];
 
 self.addEventListener('install', (e) => {
@@ -30,6 +32,15 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    caches.match(e.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(e.request).then((resp) => {
+        if (e.request.url.startsWith('https://fonts.gstatic.com')) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return resp;
+      });
+    })
   );
 });

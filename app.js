@@ -19,12 +19,26 @@ function migrateDefaultFactionColors() {
     };
     let changed = false;
     state.factions.forEach(f => {
+        if (f.id === 'bretonnia' && f.name === 'Бретония') {
+            f.name = 'Бретонния';
+            changed = true;
+        }
         const rule = updates[f.id];
         if (rule && f.color && rule.old.includes(f.color.toLowerCase())) {
             f.color = rule.next;
             changed = true;
         }
     });
+
+    const labelMap = {
+        'НАГГАРОТ': 'Наггарот', 'УЛТУАН': 'Ултуан', 'ЛЮСТРИЯ': 'Люстрия',
+        'ИМПЕРИЯ': 'Империя', 'БРЕТОННИЯ': 'Бретонния', 'БРЕТОНИЯ': 'Бретонния',
+        'КРАЕСВЕТНЫЕ ГОРЫ': 'Краесветные горы', 'НЕЕХАРА': 'Неехара', 'ВЕЛИКИЙ КАТАЙ': 'Великий Катай'
+    };
+    state.labels.forEach(l => {
+        if (labelMap[l.text]) { l.text = labelMap[l.text]; changed = true; }
+    });
+
     if (changed) saveState();
 }
 
