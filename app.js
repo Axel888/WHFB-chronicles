@@ -269,7 +269,7 @@ function initProvincesLayer(w, h) {
         if (!s) return;
         s.setAttribute('width', w);
         s.setAttribute('height', h);
-        s.setAttribute('viewBox', `0 0 ${w / 2} ${h / 2}`);
+        s.setAttribute('viewBox', '0 0 3690 2880');
         s.innerHTML = '';
     });
 
