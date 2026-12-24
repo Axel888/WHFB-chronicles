@@ -1,6 +1,6 @@
 {
   "name": "Летопись Старого Света",
-  "short_name": "Летопись",
+  "short_name": "Хроники WHFB",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",
