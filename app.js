@@ -30,20 +30,9 @@ function migrateDefaultFactionColors() {
 
 async function init() {
     await loadLayersFromDB();
-    if (window.location.protocol.startsWith('http')) {
-        try {
-            const resp = await fetch('warhammer_chronicles_auto.json?t=' + Date.now());
-            if (resp.ok) {
-                const d = await resp.json();
-                if (d && (d.pins || d.eraProvinces || d.eras)) {
-                    if (d.eras) state.eras = d.eras;
-                    if (d.factions) state.factions = d.factions;
-                    if (d.pins) state.pins = d.pins;
-                    if (d.labels) state.labels = d.labels;
-                    if (d.eraProvinces) state.eraProvinces = d.eraProvinces;
-                }
-            }
-        } catch (e) {}
+    if (IS_MOBILE) {
+        const legEra = state.eras.find(e => e.id === 'era_legends');
+        if (legEra && legEra.name.includes('(')) legEra.name = 'Время легенд';
     }
     migrateDefaultFactionColors();
     renderEras();
@@ -52,7 +41,7 @@ async function init() {
     renderLabels();
 
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = '2 пальца — двигать и зум, удержание — перенос метки';
+        document.getElementById('statusBar').textContent = 'Стик/2 пальца — двигать, удержание — перенос метки';
         const fillHint = document.querySelector('#fillBox div:last-child');
         if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
         document.querySelectorAll('.section-title span').forEach(sp => {
@@ -147,19 +136,26 @@ function closeModal(id) {
     document.getElementById(id).style.display = 'none';
 }
 
-let ignoreNextMapTap = false;
+let modalClosedAt = 0;
+function isModalCooldown() {
+    return (Date.now() - modalClosedAt) < 350;
+}
 
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('mousedown', (e) => {
-        if (e.target === overlay) closeModal(overlay.id);
+        if (e.target === overlay) {
+            modalClosedAt = Date.now();
+            closeModal(overlay.id);
+        }
     });
     overlay.addEventListener('touchstart', (e) => {
         if (e.target === overlay) {
+            e.preventDefault();
             e.stopPropagation();
-            ignoreNextMapTap = true;
+            modalClosedAt = Date.now();
             closeModal(overlay.id);
         }
-    }, { passive: true });
+    }, { passive: false });
 });
 
 function onSearchInput(inputId, clearId, renderFn) {
@@ -461,6 +457,7 @@ function setMode(newMode) {
     document.querySelectorAll('.mode-buttons .btn').forEach(b => b.classList.remove('active'));
     document.getElementById('mode' + newMode.charAt(0).toUpperCase() + newMode.slice(1)).classList.add('active');
     mapContainer.className = 'map-container mode-' + newMode;
+    document.body.classList.toggle('tool-active', newMode !== 'view');
     document.getElementById('fillBox').style.display = (newMode === 'fill') ? 'block' : 'none';
     renderLabels();
 }
@@ -695,6 +692,7 @@ function renderPinsList() {
         };
         box.appendChild(item);
     });
+    box.style.display = box.children.length ? 'flex' : 'none';
 }
 
 function focusOnPin(pin) {
@@ -767,7 +765,8 @@ function savePin() {
         status: document.getElementById('pinStatus').value,
         notes: document.getElementById('pinNotes').value.trim()
     };
-    if (state.editingPinId) {
+    const isEditPin = Boolean(state.editingPinId);
+    if (isEditPin) {
         const idx = state.pins.findIndex(p => p.id === state.editingPinId);
         state.pins[idx] = { ...state.pins[idx], ...data };
     } else {
@@ -776,6 +775,7 @@ function savePin() {
     saveState();
     renderPins();
     closeModal('pinModal');
+    showToast(isEditPin ? 'Флажок обновлён' : 'Флажок добавлен');
 }
 
 function deleteCurrentPin() {
@@ -785,6 +785,7 @@ function deleteCurrentPin() {
         saveState();
         renderPins();
         closeModal('pinModal');
+        showToast('Флажок удалён');
     });
 }
 
@@ -873,7 +874,8 @@ function saveLabel() {
 
     if (!text) return showToast('Введите название региона');
     pushHistory();
-    if (state.editingLabelId) {
+    const isEditLabel = Boolean(state.editingLabelId);
+    if (isEditLabel) {
         const lbl = state.labels.find(x => x.id === state.editingLabelId);
         if (lbl) { lbl.text = text; lbl.size = size; }
     } else {
@@ -882,6 +884,7 @@ function saveLabel() {
     saveState();
     renderLabels();
     closeModal('labelModal');
+    showToast(isEditLabel ? 'Подпись обновлена' : 'Подпись добавлена');
 }
 
 function deleteCurrentLabel() {
@@ -891,6 +894,7 @@ function deleteCurrentLabel() {
         saveState();
         renderLabels();
         closeModal('labelModal');
+        showToast('Подпись удалена');
     });
 }
 
@@ -1000,17 +1004,86 @@ if (mobileMenuBtn && sidebarEl) {
     }, { passive: true });
 }
 
-// Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок + одновременное перемещение в любом режиме)
+// Игровой стик для плавного движения карты при включённых инструментах
+const joyZone = document.getElementById('joystickZone');
+const joyStick = document.getElementById('joystickStick');
+let joyTouchId = null, joyDX = 0, joyDY = 0, joyAnimId = null;
+
+function runJoystickLoop() {
+    if (joyTouchId === null) { joyAnimId = null; return; }
+    if (Math.abs(joyDX) > 0.08 || Math.abs(joyDY) > 0.08) {
+        panX -= joyDX * 11;
+        panY -= joyDY * 11;
+        updateTransform();
+    }
+    joyAnimId = requestAnimationFrame(runJoystickLoop);
+}
+
+if (joyZone && joyStick) {
+    joyZone.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (joyTouchId !== null) return;
+        const t = e.changedTouches[0];
+        joyTouchId = t.identifier;
+        updateJoystickPos(t);
+        if (!joyAnimId) joyAnimId = requestAnimationFrame(runJoystickLoop);
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === joyTouchId) {
+                updateJoystickPos(e.changedTouches[i]);
+                break;
+            }
+        }
+    }, { passive: false });
+
+    const resetJoy = (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === joyTouchId) {
+                joyTouchId = null;
+                joyDX = 0;
+                joyDY = 0;
+                joyStick.style.transform = 'translate(0px, 0px)';
+                break;
+            }
+        }
+    };
+    joyZone.addEventListener('touchend', resetJoy);
+    joyZone.addEventListener('touchcancel', resetJoy);
+}
+
+function updateJoystickPos(touch) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = touch.clientX - cx;
+    let dy = touch.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+    }
+    joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+    joyDX = dx / maxR;
+    joyDY = dy / maxR;
+}
+
+// Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
 let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
-let lastTouchX = 0, lastTouchY = 0, lastPinchMidX = 0, lastPinchMidY = 0, touchMoved = false;
+let lastTouchX = 0, lastTouchY = 0, touchMoved = false;
 
 mapContainer.addEventListener('touchstart', (e) => {
-    if (ignoreNextMapTap) {
-        ignoreNextMapTap = false;
-        return;
-    }
-    if (e.touches.length === 1) {
-        const t = e.touches[0];
+    if (isModalCooldown()) return;
+    // Если один палец держит стик, а второй касается карты — рисуем/тапаем вторым пальцем!
+    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
+
+    if (mapTouches.length === 1) {
+        const t = mapTouches[0];
         lastTouchX = t.clientX;
         lastTouchY = t.clientY;
         touchMoved = false;
@@ -1031,23 +1104,24 @@ mapContainer.addEventListener('touchstart', (e) => {
                 applyProvinceAction(el.id.slice(4), true);
             }
         }
-    } else if (e.touches.length === 2) {
+    } else if (mapTouches.length === 2) {
         isTouchPanning = false;
         isTouchPainting = false;
         clearTimeout(dragHoldTimer);
         if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dx = mapTouches[0].clientX - mapTouches[1].clientX;
+        const dy = mapTouches[0].clientY - mapTouches[1].clientY;
         touchStartDist = Math.hypot(dx, dy);
         touchStartScale = scale;
-        lastPinchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        lastPinchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
     }
 }, { passive: true });
 
 mapContainer.addEventListener('touchmove', (e) => {
-    if (e.touches.length === 1) {
-        const t = e.touches[0];
+    if (isModalCooldown()) return;
+    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
+
+    if (mapTouches.length === 1) {
+        const t = mapTouches[0];
         if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 5) {
             touchMoved = true;
             if (!isDragArmed) clearTimeout(dragHoldTimer);
@@ -1081,22 +1155,14 @@ mapContainer.addEventListener('touchmove', (e) => {
                 applyProvinceAction(el.id.slice(4), false);
             }
         }
-    } else if (e.touches.length === 2 && touchStartDist > 0) {
+    } else if (mapTouches.length === 2 && touchStartDist > 0) {
         e.preventDefault();
         const rect = mapContainer.getBoundingClientRect();
-        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        const cx = midX - rect.left;
-        const cy = midY - rect.top;
+        const cx = (mapTouches[0].clientX + mapTouches[1].clientX) / 2 - rect.left;
+        const cy = (mapTouches[0].clientY + mapTouches[1].clientY) / 2 - rect.top;
 
-        // Одновременный сдвиг карты двумя пальцами в любом инструменте
-        panX += midX - lastPinchMidX;
-        panY += midY - lastPinchMidY;
-        lastPinchMidX = midX;
-        lastPinchMidY = midY;
-
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dx = mapTouches[0].clientX - mapTouches[1].clientX;
+        const dy = mapTouches[0].clientY - mapTouches[1].clientY;
         const dist = Math.hypot(dx, dy);
 
         const fitScale = baseCanvas.width
@@ -1112,15 +1178,18 @@ mapContainer.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 mapContainer.addEventListener('touchend', (e) => {
-    if (!touchMoved && e.changedTouches.length === 1 && !isTouchPainting && !draggedItem && !ignoreNextMapTap) {
+    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
+    if (!touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown()) {
         const t = e.changedTouches[0];
-        const rect = baseCanvas.getBoundingClientRect();
-        const x = Math.round((t.clientX - rect.left) / scale);
-        const y = Math.round((t.clientY - rect.top) / scale);
-        if (state.mode === 'pin') {
-            openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
-        } else if (state.mode === 'label') {
-            openNewLabelModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+        if (t && t.identifier !== joyTouchId) {
+            const rect = baseCanvas.getBoundingClientRect();
+            const x = Math.round((t.clientX - rect.left) / scale);
+            const y = Math.round((t.clientY - rect.top) / scale);
+            if (state.mode === 'pin') {
+                openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+            } else if (state.mode === 'label') {
+                openNewLabelModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+            }
         }
     }
     if (isTouchPainting && strokeHistorySaved) {
@@ -1131,11 +1200,16 @@ mapContainer.addEventListener('touchend', (e) => {
     if (draggedItem) {
         draggedItem.el.classList.remove('highlight');
         draggedItem.el.style.opacity = '';
-        if (dragMoved) saveState();
+        if (dragMoved) {
+            saveState();
+            showToast(draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена');
+        }
         draggedItem = null;
         isDragArmed = false;
     }
-    isTouchPanning = false;
-    isTouchPainting = false;
-    touchStartDist = 0;
+    if (mapTouches.length === 0) {
+        isTouchPanning = false;
+        isTouchPainting = false;
+        touchStartDist = 0;
+    }
 });

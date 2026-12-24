@@ -39,9 +39,11 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 
 .section-title {
     font-size: 11px; text-transform: uppercase; color: var(--gold-bright);
-    letter-spacing: 0.8px; margin-bottom: 6px; border-bottom: 1px solid #453a2d; padding-bottom: 3px;
+    letter-spacing: 0.6px; margin-bottom: 6px; border-bottom: 1px solid #453a2d; padding-bottom: 3px;
     display: flex; justify-content: space-between; align-items: center;
+    white-space: nowrap; gap: 4px;
 }
+.tool-sym { color: var(--gold-bright); font-weight: bold; font-size: 13px; margin-right: 2px; }
 
 .mode-buttons {
     display: grid;
@@ -77,11 +79,13 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .search-clear:hover { color: var(--gold-bright); }
 
 .stats-bar {
-    display: flex; justify-content: space-between; background: var(--input-bg);
-    border: 1px solid #453a2d; border-radius: 4px; padding: 5px 8px;
-    font-size: 11px; color: var(--text-muted); margin-bottom: 6px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: var(--input-bg); border: 1px solid #453a2d; border-radius: 4px;
+    padding: 5px 6px; font-size: 10px; color: var(--text-muted); margin-bottom: 6px;
 }
-.stats-bar span b { color: var(--text-main); }
+.stat-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.stat-col span { white-space: nowrap; }
+.stat-col b { color: var(--text-main); font-size: 12px; }
 
 .scroll-box {
     max-height: 150px; overflow-y: auto; color-scheme: dark;
@@ -232,6 +236,9 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
     font-size: 18px;
     font-weight: bold;
     box-shadow: 0 3px 10px rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 .zoom-fab {
     display: none;
@@ -244,6 +251,37 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
 }
 .zoom-fab button { font-size: 20px; }
 
+/* Игровой джойстик-стик для плавного движения карты при активных инструментах */
+.joystick-zone {
+    display: none;
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(46px, calc(env(safe-area-inset-bottom) + 36px));
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: rgba(28, 23, 18, 0.65);
+    border: 1.5px solid var(--border-gold);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.75);
+    z-index: 950;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+}
+.joystick-stick {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f3d479, #9c7838);
+    border: 1.5px solid #fff3c4;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    pointer-events: none;
+    transition: transform 0.06s ease-out;
+}
+body.is-mobile.tool-active .joystick-zone {
+    display: flex;
+}
+
 /* Мобильная адаптация для портрета и ландшафта */
 body.is-mobile .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
 body.is-mobile .undo-fab, body.is-mobile .zoom-fab { display: flex; }
@@ -252,7 +290,7 @@ body.is-mobile .sidebar {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 246px;
+    width: 248px;
     max-width: 78vw;
     z-index: 1100;
     transform: translateX(-105%);
@@ -263,23 +301,39 @@ body.is-mobile .sidebar {
 body.is-mobile .sidebar.open { transform: translateX(0); }
 body.is-mobile .controls-scroll {
     padding: 10px;
-    padding-left: max(10px, env(safe-area-inset-left));
     overflow-x: hidden;
 }
 body.is-mobile .header {
     padding-top: max(12px, env(safe-area-inset-top));
-    padding-left: max(50px, calc(env(safe-area-inset-left) + 46px));
+    padding-left: 54px;
     padding-right: 8px;
     text-align: left;
 }
-body.is-mobile .header h1 { font-size: 13px; }
+body.is-mobile .header h1 { font-size: 13px; line-height: 1.25; }
+
+/* Увеличиваем высоту полей и селектов на телефоне для удобного нажатия пальцем */
+body.is-mobile select,
+body.is-mobile .search-wrap,
+body.is-mobile .search-wrap input {
+    height: 36px;
+    min-height: 36px;
+}
+body.is-mobile .scroll-box {
+    max-height: 125px;
+    -webkit-overflow-scrolling: touch;
+}
+body.is-mobile #fillBox .btn {
+    white-space: nowrap;
+    padding: 7px 6px;
+    font-size: 12px;
+}
 body.is-mobile .map-container { touch-action: none; }
 body.is-mobile .status-bar {
     left: 12px;
     right: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
-    font-size: 11px;
-    padding: 5px 9px;
+    font-size: 10px;
+    padding: 4px 8px;
     max-width: calc(100vw - 75px);
 }
 body.is-mobile .toast {

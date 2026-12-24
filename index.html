@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <title>Летопись Старого Света</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1b18' stroke='%23d4af37' stroke-width='4'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='36'>🚩</text></svg>">
-    <link rel="stylesheet" href="style.css?v=2.2">
+    <link rel="stylesheet" href="style.css?v=3.0">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -49,8 +49,8 @@
             </div>
             <div class="tool-box" id="fillBox">
                 <div style="display:flex; gap:6px;">
-                    <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')">➕ Добавить</button>
-                    <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')">➖ Убрать</button>
+                    <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')"><span class="tool-sym">+</span> Добавить</button>
+                    <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')"><span class="tool-sym">−</span> Убрать</button>
                 </div>
                 <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">Кликните или проведите с зажатой ЛКМ по регионам</div>
             </div>
@@ -75,9 +75,9 @@
         <div>
             <div class="section-title"><span>4. Флажки и хроника (ПКМ — ред.)</span></div>
             <div class="stats-bar" id="readingStats">
-                <span>✅ Прочитано: <b id="statRead">0</b></span>
-                <span>📖 Читаю: <b id="statReading">0</b></span>
-                <span>⏳ В планах: <b id="statPlan">0</b></span>
+                <div class="stat-col"><span>✅ Прочитано</span><b id="statRead">0</b></div>
+                <div class="stat-col"><span>📖 Читаю</span><b id="statReading">0</b></div>
+                <div class="stat-col"><span>⏳ В планах</span><b id="statPlan">0</b></div>
             </div>
             <div class="search-wrap">
                 <input type="text" id="pinSearch" placeholder="Поиск по книге или персонажу..." oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)">
@@ -117,8 +117,15 @@
     <div id="labelsLayer"></div>
     <div id="pinsLayer"></div>
     <div class="undo-fab">
-        <button onclick="undo()" title="Отменить">↩</button>
-        <button onclick="redo()" title="Вернуть">↪</button>
+        <button onclick="undo()" title="Отменить">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button onclick="redo()" title="Вернуть">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+    </div>
+    <div class="joystick-zone" id="joystickZone" title="Джойстик перемещения карты">
+        <div class="joystick-stick" id="joystickStick"></div>
     </div>
     <div class="zoom-fab">
         <button onclick="zoomByFactor(1.25)" title="Приблизить">+</button>
@@ -217,7 +224,7 @@
 <script src="provinces.js?v=1.2"></script>
 <script src="data.js?v=1.0"></script>
 <script src="tools.js?v=1.0"></script>
-<script src="app.js?v=2.2"></script>
+<script src="app.js?v=3.0"></script>
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

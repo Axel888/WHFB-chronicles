@@ -127,7 +127,14 @@ async function loadMapFromDB() {
 
 async function loadLayersFromDB() {
     const ep = await dbGet('eraProvinces');
-    if (ep) state.eraProvinces = ep;
+    if (ep && Object.keys(ep).length) {
+        state.eraProvinces = ep;
+    } else {
+        const lsBackup = localStorage.getItem('wh_era_provinces_backup');
+        if (lsBackup) {
+            try { state.eraProvinces = JSON.parse(lsBackup); } catch (e) {}
+        }
+    }
 }
 
 function getExportPayload() {
@@ -161,6 +168,7 @@ async function saveState() {
     localStorage.setItem('wh_pins', JSON.stringify(state.pins));
     localStorage.setItem('wh_labels', JSON.stringify(state.labels));
 
+    try { localStorage.setItem('wh_era_provinces_backup', JSON.stringify(state.eraProvinces)); } catch (e) {}
     await dbPut('eraProvinces', state.eraProvinces);
 }
 
