@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1b18' stroke='%23d4af37' stroke-width='4'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='36'>🚩</text></svg>">
-    <link rel="stylesheet" href="style.css?v=3.2">
+    <link rel="stylesheet" href="style.css?v=3.5">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -55,8 +55,8 @@
             </div>
             <div class="tool-box" id="fillBox">
                 <div style="display:flex; gap:6px;">
-                    <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')"><span class="tool-sym">+</span> Добавить</button>
-                    <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')"><span class="tool-sym">−</span> Убрать</button>
+                    <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')"><span class="tool-sym">+</span>Добавить</button>
+                    <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')"><span class="tool-sym">−</span>Убрать</button>
                 </div>
                 <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">Кликните или проведите с зажатой ЛКМ по регионам</div>
             </div>
@@ -81,9 +81,9 @@
         <div>
             <div class="section-title"><span>4. Флажки и хроника</span></div>
             <div class="stats-bar" id="readingStats">
-                <div class="stat-col"><span>✅ Прочитано</span><b id="statRead">0</b></div>
-                <div class="stat-col"><span>📖 Читаю</span><b id="statReading">0</b></div>
-                <div class="stat-col"><span>⏳ В планах</span><b id="statPlan">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">✅</i>Прочитано</span><b id="statRead">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">📖</i>Читаю</span><b id="statReading">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">⏳</i>В планах</span><b id="statPlan">0</b></div>
             </div>
             <div class="search-wrap">
                 <input type="text" id="pinSearch" placeholder="Поиск по книге или персонажу..." oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)">
@@ -173,7 +173,7 @@
     <div class="modal" style="width:360px;">
         <h2 id="factionModalTitle">Фракция</h2>
         <div class="form-group"><label>Название фракции</label><input type="text" id="facNameInput"></div>
-        <div class="form-group"><label>Цвет на карте</label><input type="color" id="facColorInput" value="#d97706" style="height:36px; padding:2px; cursor:pointer;"></div>
+        <div class="form-group"><label>Цвет на карте</label><input type="color" id="facColorInput" class="color-picker-rect" value="#d97706"></div>
         <div class="modal-actions">
             <button class="btn btn-danger" id="deleteFactionBtn" onclick="deleteCurrentFaction()" style="width:auto;">Удалить</button>
             <div style="display:flex; gap:8px; margin-left:auto;">
@@ -228,7 +228,7 @@
     </div>
 </div>
 
-<script src="provinces.js?v=3.2"></script>
+<script src="provinces.js?v=3.5"></script>
 <script src="data.js?v=1.0"></script>
 <script src="tools.js?v=1.0"></script>
 <script src="app.js?v=3.0"></script>

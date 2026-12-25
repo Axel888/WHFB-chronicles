@@ -189,3 +189,11 @@ function showToast(msg) {
     clearTimeout(box._timer);
     box._timer = setTimeout(() => { box.style.display = 'none'; }, 4200);
 }
+
+function hideToast() {
+    const box = document.getElementById('toastBox');
+    if (box) {
+        clearTimeout(box._timer);
+        box.style.display = 'none';
+    }
+}

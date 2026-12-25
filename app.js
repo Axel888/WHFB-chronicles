@@ -134,6 +134,8 @@ function setupCanvases(img) {
     panY = (mapContainer.clientHeight - img.height * scale) / 2;
     switchEra();
     updateTransform();
+    prevViewportW = mapContainer.clientWidth;
+    prevViewportH = mapContainer.clientHeight;
 }
 
 function openConfirm(text, onConfirm) {
@@ -568,7 +570,10 @@ window.addEventListener('mousemove', (e) => {
             }
             return;
         }
-        dragMoved = true;
+        if (!dragMoved) {
+            pushHistory();
+            dragMoved = true;
+        }
         const { x, y } = getCanvasCoords(e);
         draggedItem.obj.xPercent = Math.min(Math.max(0, +(x / baseCanvas.width * 100).toFixed(2)), 100);
         draggedItem.obj.yPercent = Math.min(Math.max(0, +(y / baseCanvas.height * 100).toFixed(2)), 100);
@@ -652,7 +657,6 @@ function renderPins() {
                     if (draggedItem && draggedItem.obj === pin) {
                         isDragArmed = true;
                         el.classList.add('highlight');
-                        pushHistory();
                     }
                 }, 280);
             }
@@ -670,7 +674,6 @@ function renderPins() {
                         el.classList.add('highlight');
                         if (navigator.vibrate) navigator.vibrate(25);
                         showToast('Перетащите флажок в нужное место');
-                        pushHistory();
                     }
                 }, 220);
             }
@@ -830,7 +833,6 @@ function renderLabels() {
                         if (draggedItem && draggedItem.obj === lbl) {
                             isDragArmed = true;
                             el.style.opacity = '0.75';
-                            pushHistory();
                         }
                     }, 280);
                 }
@@ -848,7 +850,6 @@ function renderLabels() {
                             el.style.opacity = '0.75';
                             if (navigator.vibrate) navigator.vibrate(25);
                             showToast('Перетащите подпись в нужное место');
-                            pushHistory();
                         }
                     }, 220);
                 }
@@ -994,13 +995,34 @@ window.addEventListener('keydown', (e) => {
 
 init();
 
+let prevViewportW = window.innerWidth, prevViewportH = window.innerHeight;
+window.addEventListener('resize', () => {
+    if (!baseCanvas.width) return;
+    const newW = mapContainer.clientWidth;
+    const newH = mapContainer.clientHeight;
+    if (newW <= 0 || newH <= 0) return;
+
+    const centerMapX = (prevViewportW / 2 - panX) / scale;
+    const centerMapY = (prevViewportH / 2 - panY) / scale;
+
+    const minFit = Math.min(newW / baseCanvas.width, newH / baseCanvas.height) * 0.92;
+    if (scale < minFit) scale = minFit;
+
+    panX = newW / 2 - centerMapX * scale;
+    panY = newH / 2 - centerMapY * scale;
+    prevViewportW = newW;
+    prevViewportH = newH;
+    updateTransform();
+});
+
 function zoomByFactor(factor) {
     const cx = mapContainer.clientWidth / 2;
     const cy = mapContainer.clientHeight / 2;
     const fitScale = baseCanvas.width
         ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
         : 0.35;
-    const newScale = Math.min(Math.max(fitScale * 0.92, scale * factor), 6);
+    const maxScale = IS_MOBILE ? 3.8 : 6;
+    const newScale = Math.min(Math.max(fitScale * 0.92, scale * factor), maxScale);
     panX = cx - (cx - panX) * (newScale / scale);
     panY = cy - (cy - panY) * (newScale / scale);
     scale = newScale;
@@ -1013,6 +1035,7 @@ const sidebarEl = document.querySelector('.sidebar');
 if (mobileMenuBtn && sidebarEl) {
     mobileMenuBtn.onclick = (e) => {
         e.stopPropagation();
+        hideToast();
         sidebarEl.classList.toggle('open');
     };
     mapContainer.addEventListener('touchstart', () => {
@@ -1091,11 +1114,10 @@ function updateJoystickPos(touch) {
 
 // Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
 let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
-let lastTouchX = 0, lastTouchY = 0, touchMoved = false;
+let lastTouchX = 0, lastTouchY = 0, touchMoved = false, paintDelayTimer = null, pendingPaintTarget = null;
 
 mapContainer.addEventListener('touchstart', (e) => {
     if (isModalCooldown()) return;
-    // Если один палец держит стик, а второй касается карты — рисуем/тапаем вторым пальцем!
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
 
     if (mapTouches.length === 1) {
@@ -1113,14 +1135,22 @@ mapContainer.addEventListener('touchstart', (e) => {
                 if (sidebarEl) sidebarEl.classList.add('open');
                 return;
             }
-            isTouchPainting = true;
-            strokeHistorySaved = false;
-            const el = document.elementFromPoint(t.clientX, t.clientY);
-            if (el && el.id && el.id.startsWith('svg_')) {
-                applyProvinceAction(el.id.slice(4), true);
-            }
+            pendingPaintTarget = { x: t.clientX, y: t.clientY };
+            clearTimeout(paintDelayTimer);
+            paintDelayTimer = setTimeout(() => {
+                if (!pendingPaintTarget) return;
+                isTouchPainting = true;
+                strokeHistorySaved = false;
+                const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
+                if (el && el.id && el.id.startsWith('svg_')) {
+                    applyProvinceAction(el.id.slice(4), true);
+                }
+                pendingPaintTarget = null;
+            }, 65);
         }
-    } else if (mapTouches.length === 2) {
+    } else if (mapTouches.length >= 2) {
+        clearTimeout(paintDelayTimer);
+        pendingPaintTarget = null;
         isTouchPanning = false;
         isTouchPainting = false;
         clearTimeout(dragHoldTimer);
@@ -1145,7 +1175,10 @@ mapContainer.addEventListener('touchmove', (e) => {
 
         if (draggedItem && isDragArmed) {
             e.preventDefault();
-            dragMoved = true;
+            if (!dragMoved) {
+                pushHistory();
+                dragMoved = true;
+            }
             const rect = baseCanvas.getBoundingClientRect();
             const x = Math.round((t.clientX - rect.left) / scale);
             const y = Math.round((t.clientY - rect.top) / scale);
@@ -1184,7 +1217,8 @@ mapContainer.addEventListener('touchmove', (e) => {
         const fitScale = baseCanvas.width
             ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
             : 0.35;
-        const newScale = Math.min(Math.max(fitScale * 0.92, touchStartScale * (dist / touchStartDist)), 6);
+        const maxScale = IS_MOBILE ? 3.8 : 6;
+        const newScale = Math.min(Math.max(fitScale * 0.92, touchStartScale * (dist / touchStartDist)), maxScale);
 
         panX = cx - (cx - panX) * (newScale / scale);
         panY = cy - (cy - panY) * (newScale / scale);
@@ -1194,7 +1228,17 @@ mapContainer.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 mapContainer.addEventListener('touchend', (e) => {
+    clearTimeout(paintDelayTimer);
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
+    if (pendingPaintTarget && mapTouches.length === 0 && !touchMoved && state.mode === 'fill') {
+        strokeHistorySaved = false;
+        const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
+        if (el && el.id && el.id.startsWith('svg_')) {
+            applyProvinceAction(el.id.slice(4), true);
+            if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
+        }
+    }
+    pendingPaintTarget = null;
     if (!touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown()) {
         const t = e.changedTouches[0];
         if (t && t.identifier !== joyTouchId) {
@@ -1216,6 +1260,7 @@ mapContainer.addEventListener('touchend', (e) => {
     if (draggedItem) {
         draggedItem.el.classList.remove('highlight');
         draggedItem.el.style.opacity = '';
+        hideToast();
         if (dragMoved) {
             saveState();
             showToast(draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена');
