@@ -14,6 +14,7 @@
     font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-tap-highlight-color: transparent;
 }
+button, button:focus, button:focus-visible { outline: none; }
 body { background: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
 
 ::-webkit-scrollbar { width: 11px; height: 11px; }
@@ -291,19 +292,21 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
     top: max(9px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
     z-index: 1200;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 9px;
     background: rgba(38, 32, 25, 0.94);
     border: 1px solid var(--gold-bright);
     color: var(--gold-bright);
-    font-size: 18px;
+    font-size: 19px;
     cursor: pointer;
+    outline: none;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
 }
 .mobile-menu-btn:hover { background: #42382c; }
+.mobile-menu-btn:focus, .mobile-menu-btn:focus-visible { outline: none; }
 
-body:not(.is-mobile) .mobile-menu-btn { top: 7px; left: 10px; }
+body:not(.is-mobile) .mobile-menu-btn { top: 7px; left: 10px; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; }
 body:not(.is-mobile) .header { min-height: 48px; padding: 10px 12px 10px 48px; }
 body:not(.is-mobile) .sidebar {
     position: fixed;

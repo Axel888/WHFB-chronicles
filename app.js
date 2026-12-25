@@ -1040,6 +1040,11 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) btn.blur();
+});
+
 init();
 
 let prevViewportW = window.innerWidth, prevViewportH = window.innerHeight;
