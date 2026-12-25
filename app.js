@@ -1081,6 +1081,11 @@ window.addEventListener('resize', () => {
 });
 
 function zoomByFactor(factor) {
+    if (IS_MOBILE && sidebarEl && sidebarEl.classList.contains('open')) {
+        sidebarEl.classList.remove('open');
+        const sb = document.getElementById('statusBar');
+        if (sb) sb.style.display = '';
+    }
     const cx = mapContainer.clientWidth / 2;
     const cy = mapContainer.clientHeight / 2;
     const fitScale = baseCanvas.width
@@ -1121,9 +1126,11 @@ if (mobileMenuBtn && sidebarEl) {
     };
     mapContainer.addEventListener('touchstart', (e) => {
         if (sidebarEl.classList.contains('open')) {
+            if (isTouchOnUIButton(e.target)) return;
             e.stopPropagation();
             sidebarEl.classList.remove('open');
             justClosedSidebar = true;
+            setTimeout(() => { justClosedSidebar = false; }, 250);
             modalClosedAt = Date.now();
             const sb = document.getElementById('statusBar');
             if (sb) sb.style.display = '';
