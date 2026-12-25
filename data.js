@@ -185,7 +185,7 @@ async function linkAutoSaveFile() {
 function showToast(msg) {
     const box = document.getElementById('toastBox');
     box.textContent = msg;
-    box.style.display = 'block';
+    box.style.display = 'flex';
     clearTimeout(box._timer);
     box._timer = setTimeout(() => { box.style.display = 'none'; }, 4200);
 }

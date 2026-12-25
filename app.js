@@ -1091,17 +1091,23 @@ if (mobileMenuBtn && sidebarEl) {
     mobileMenuBtn.onclick = (e) => {
         e.stopPropagation();
         hideToast();
-        const isOpen = sidebarEl.classList.toggle('open');
-        const sb = document.getElementById('statusBar');
-        if (sb) sb.style.display = isOpen ? 'none' : '';
+        if (IS_MOBILE) {
+            const isOpen = sidebarEl.classList.toggle('open');
+            const sb = document.getElementById('statusBar');
+            if (sb) sb.style.display = isOpen ? 'none' : '';
+        } else {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
     };
-    mapContainer.addEventListener('touchstart', () => {
+    mapContainer.addEventListener('touchstart', (e) => {
         if (sidebarEl.classList.contains('open')) {
+            e.stopPropagation();
             sidebarEl.classList.remove('open');
+            modalClosedAt = Date.now();
             const sb = document.getElementById('statusBar');
             if (sb) sb.style.display = '';
         }
-    }, { passive: true });
+    }, { capture: true, passive: true });
 }
 
 // Игровой стик для плавного движения карты при включённых инструментах
