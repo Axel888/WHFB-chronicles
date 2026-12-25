@@ -327,7 +327,7 @@ function initProvincesLayer(w, h) {
         path.setAttribute('class', 'province-poly');
 
         path.onmousedown = (e) => {
-            if (state.mode !== 'fill') return;
+            if (IS_MOBILE || state.mode !== 'fill') return;
             if (e.button === 0) {
                 e.stopPropagation();
                 if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');

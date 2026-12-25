@@ -451,7 +451,7 @@ body.is-mobile .header {
     min-height: calc(56px + env(safe-area-inset-top));
     padding-top: max(10px, env(safe-area-inset-top));
     padding-bottom: 10px;
-    padding-left: max(54px, calc(env(safe-area-inset-left) + 48px));
+    padding-left: calc(52px + env(safe-area-inset-left) * 0.35);
     padding-right: 8px;
     display: flex;
     align-items: center;
