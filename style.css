@@ -153,7 +153,7 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .stats-bar {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
     background: var(--input-bg); border: 1px solid #453a2d; border-radius: 5px;
-    padding: 7px 3px; font-size: 10.5px; color: var(--text-main); margin-bottom: 8px;
+    padding: 7px 4px; font-size: 11px; color: var(--text-main); margin-bottom: 8px;
 }
 .stat-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
 .stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
@@ -161,7 +161,7 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .stat-col b { color: var(--gold-bright); font-size: 14px; padding-left: 14px; }
 
 .scroll-box {
-    max-height: 150px; overflow-y: auto; color-scheme: dark;
+    max-height: 150px; overflow-y: scroll; scrollbar-gutter: stable; color-scheme: dark;
     border: 1px solid #453a2d; border-radius: 4px; padding: 4px; background: var(--input-bg);
     display: flex; flex-direction: column; gap: 4px;
 }
@@ -442,9 +442,9 @@ body.is-mobile .controls-scroll {
     overflow-x: hidden;
     touch-action: pan-y;
 }
-body.is-mobile .scroll-box::-webkit-scrollbar { width: 6px; }
+body.is-mobile .scroll-box::-webkit-scrollbar { width: 8px; }
 body.is-mobile .scroll-box::-webkit-scrollbar-thumb {
-    border: 1.5px solid transparent;
+    border: 2px solid transparent;
     background-clip: padding-box;
 }
 body.is-mobile .header {
