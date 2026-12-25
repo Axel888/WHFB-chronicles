@@ -153,11 +153,11 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .stats-bar {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
     background: var(--input-bg); border: 1px solid #453a2d; border-radius: 5px;
-    padding: 7px 4px; font-size: 11px; color: var(--text-main); margin-bottom: 8px;
+    padding: 7px 3px; font-size: 10.5px; color: var(--text-main); margin-bottom: 8px;
 }
 .stat-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
-.stat-lbl { position: relative; display: inline-block; white-space: nowrap; padding-left: 6px; }
-.stat-ico { position: absolute; right: 100%; margin-right: -3px; top: 1px; font-style: normal; font-size: 10px; line-height: 1; }
+.stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+.stat-ico { font-style: normal; font-size: 9.5px; line-height: 1; flex-shrink: 0; }
 .stat-col b { color: var(--gold-bright); font-size: 14px; }
 
 .scroll-box {
@@ -426,8 +426,8 @@ body.is-mobile .sidebar {
     top: 0;
     left: 0;
     bottom: 0;
-    width: calc(252px + env(safe-area-inset-left) * 0.4);
-    max-width: 82vw;
+    width: calc(252px + env(safe-area-inset-left));
+    max-width: 84vw;
     z-index: 1100;
     transform: translateX(-105%);
     transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
@@ -438,7 +438,7 @@ body.is-mobile .sidebar {
 }
 body.is-mobile .sidebar.open { transform: translateX(0); }
 body.is-mobile .controls-scroll {
-    padding: 10px 8px 16px calc(10px + env(safe-area-inset-left) * 0.35);
+    padding: 10px 8px 16px max(10px, env(safe-area-inset-left));
     overflow-x: hidden;
     touch-action: pan-y;
 }
@@ -451,7 +451,7 @@ body.is-mobile .header {
     min-height: calc(56px + env(safe-area-inset-top));
     padding-top: max(10px, env(safe-area-inset-top));
     padding-bottom: 10px;
-    padding-left: calc(52px + env(safe-area-inset-left) * 0.35);
+    padding-left: calc(max(10px, env(safe-area-inset-left)) + 44px);
     padding-right: 8px;
     display: flex;
     align-items: center;
@@ -461,7 +461,7 @@ body.is-mobile .header {
 }
 body.is-mobile .header-logo { display: block; width: 22px; height: 22px; }
 body.is-mobile .header h1 { font-size: 12.5px; line-height: 1.2; }
-body.is-mobile .stats-bar { font-size: 10.5px; }
+body.is-mobile .stats-bar { font-size: 10px; }
 
 /* Увеличиваем высоту полей и селектов на телефоне для удобного нажатия пальцем */
 body.is-mobile select,

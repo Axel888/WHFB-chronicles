@@ -1088,6 +1088,8 @@ function isTouchOnUIButton(target) {
 // Мобильное меню-шторка
 const mobileMenuBtn = document.getElementById('mobileMenuToggle');
 const sidebarEl = document.querySelector('.sidebar');
+let justClosedSidebar = false;
+
 if (mobileMenuBtn && sidebarEl) {
     sidebarEl.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
     sidebarEl.addEventListener('touchmove', (e) => e.stopPropagation(), { passive: true });
@@ -1108,6 +1110,7 @@ if (mobileMenuBtn && sidebarEl) {
         if (sidebarEl.classList.contains('open')) {
             e.stopPropagation();
             sidebarEl.classList.remove('open');
+            justClosedSidebar = true;
             modalClosedAt = Date.now();
             const sb = document.getElementById('statusBar');
             if (sb) sb.style.display = '';
@@ -1317,6 +1320,13 @@ mapContainer.addEventListener('touchend', (e) => {
         }
     }
     pendingPaintTarget = null;
+    if (justClosedSidebar) {
+        if (mapTouches.length === 0) justClosedSidebar = false;
+        isTouchPanning = false;
+        isTouchPainting = false;
+        touchStartDist = 0;
+        return;
+    }
     if (!wasMultiTouch && !touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown() && !isTouchOnUIButton(e.target)) {
         const t = e.changedTouches[0];
         if (t && t.identifier !== joyTouchId && (state.mode === 'pin' || state.mode === 'label')) {
@@ -1326,7 +1336,7 @@ mapContainer.addEventListener('touchend', (e) => {
             const xp = +(x / baseCanvas.width * 100).toFixed(2);
             const yp = +(y / baseCanvas.height * 100).toFixed(2);
             setTimeout(() => {
-                if (wasMultiTouch || isModalCooldown()) return;
+                if (wasMultiTouch || isModalCooldown() || justClosedSidebar) return;
                 if (state.mode === 'pin') openNewPinModal(xp, yp);
                 else if (state.mode === 'label') openNewLabelModal(xp, yp);
             }, 65);
