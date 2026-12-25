@@ -3,7 +3,7 @@
  * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
  * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
  * ========================================================================== */
-const CACHE_NAME = 'warhammer-chronicles-v15';
+const CACHE_NAME = 'warhammer-chronicles-v16';
 const ASSETS = [
   './',
   './index.html',

@@ -1,3 +1,8 @@
+/* ==========================================================================
+ * Проект: Летопись Старого Света (WHFB Chronicles)
+ * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+ * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * ========================================================================== */
 let scale = 0.6, panX = 0, panY = 0;
 let isPanning = false, isPaintingProvinces = false, dragMoved = false;
 let startX = 0, startY = 0, draggedItem = null;
@@ -568,6 +573,7 @@ mapContainer.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 mapContainer.addEventListener('mousedown', (e) => {
+    if (IS_MOBILE) return;
     if (e.button === 2 || e.button === 1 || (e.button === 0 && state.mode === 'view')) {
         isPanning = true;
         mapContainer.classList.add('panning');
