@@ -1,3 +1,8 @@
+/* ==========================================================================
+ * Проект: Летопись Старого Света (WHFB Chronicles)
+ * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+ * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * ========================================================================== */
 const CACHE_NAME = 'warhammer-chronicles-v15';
 const ASSETS = [
   './',
@@ -15,7 +20,6 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './logo_hammer.png',
   'https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap'
 ];
 
