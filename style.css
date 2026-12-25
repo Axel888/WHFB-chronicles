@@ -1,3 +1,8 @@
+/* ==========================================================================
+ * Проект: Летопись Старого Света (WHFB Chronicles)
+ * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+ * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * ========================================================================== */
 :root {
     --bg-dark: #181410;
     --panel-bg: #262019;
@@ -195,9 +200,12 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--g
     border: 1px solid #544533; margin-top: 6px; font-size: 12px;
 }
 
-.map-container { flex: 1; position: relative; overflow: hidden; background: #0d0c0a; cursor: grab; user-select: none; -webkit-user-select: none; }
-.map-container:active, .map-container.panning { cursor: grabbing !important; }
-.map-container.mode-pin, .map-container.mode-fill, .map-container.mode-label { cursor: crosshair; }
+.map-container { flex: 1; position: relative; overflow: hidden; background: #0d0c0a; cursor: default; user-select: none; -webkit-user-select: none; }
+.map-container.mode-view { cursor: grab; }
+.map-container.panning, .map-container.mode-view:active { cursor: grabbing !important; }
+.map-container.mode-pin #mapWrapper,
+.map-container.mode-fill #mapWrapper,
+.map-container.mode-label #mapWrapper { cursor: crosshair; }
 
 #mapWrapper { position: absolute; transform-origin: 0 0; }
 canvas { display: block; position: absolute; top: 0; left: 0; }

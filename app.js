@@ -583,6 +583,7 @@ mapContainer.addEventListener('mousedown', (e) => {
     }
     if (e.button !== 0) return;
     const { x, y } = getCanvasCoords(e);
+    if (x < 0 || y < 0 || x > baseCanvas.width || y > baseCanvas.height) return;
     if (state.mode === 'pin') {
         openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
     } else if (state.mode === 'label') {
@@ -1353,6 +1354,7 @@ mapContainer.addEventListener('touchend', (e) => {
             const rect = baseCanvas.getBoundingClientRect();
             const x = Math.round((t.clientX - rect.left) / scale);
             const y = Math.round((t.clientY - rect.top) / scale);
+            if (x < 0 || y < 0 || x > baseCanvas.width || y > baseCanvas.height) return;
             const xp = +(x / baseCanvas.width * 100).toFixed(2);
             const yp = +(y / baseCanvas.height * 100).toFixed(2);
             setTimeout(() => {
