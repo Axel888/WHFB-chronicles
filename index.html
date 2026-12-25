@@ -31,8 +31,8 @@
             <div class="section-title">
                 <span>1. Активная эпоха</span>
                 <div style="display:flex; gap:3px;">
-                    <button class="btn btn-sm" onclick="openEraModal(false)" title="Добавить эпоху">+</button>
-                    <button class="btn btn-sm" id="btnEditEra" onclick="openEraModal(true)" title="Переименовать эпоху">✎</button>
+                    <button class="btn btn-sm" onclick="openEraModal(false)" title="Добавить эпоху"><span class="era-plus">+</span></button>
+                    <button class="btn btn-sm" id="btnEditEra" onclick="openEraModal(true)" title="Переименовать эпоху"><span class="flip-pen">✎</span></button>
                     <button class="btn btn-sm btn-danger" id="btnDelEra" onclick="confirmDeleteEra()" title="Удалить эпоху">✕</button>
                 </div>
             </div>
@@ -111,6 +111,7 @@
                 <input type="file" id="inpAutoJson" accept=".json" style="display:none" onchange="importData(event)">
             </div>
         </div>
+        <div class="author-footer">Летопись Старого Света • <a href="https://github.com" target="_blank" rel="noopener">by AxelXander</a></div>
     </div>
 </div>
 <div class="map-container" id="mapContainer">

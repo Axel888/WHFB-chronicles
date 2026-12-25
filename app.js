@@ -503,7 +503,34 @@ function syncOverlayPositions() {
     });
 }
 
+function clampPan() {
+    if (!baseCanvas.width) return;
+    const vw = mapContainer.clientWidth;
+    const vh = mapContainer.clientHeight;
+    const mw = baseCanvas.width * scale;
+    const mh = baseCanvas.height * scale;
+    const marginX = vw * 0.12;
+    const marginY = vh * 0.12;
+
+    if (mw <= vw) {
+        const minX = (vw - mw) / 2 - marginX;
+        const maxX = (vw - mw) / 2 + marginX;
+        panX = Math.min(Math.max(panX, minX), maxX);
+    } else {
+        panX = Math.min(Math.max(panX, vw - mw - marginX), marginX);
+    }
+
+    if (mh <= vh) {
+        const minY = (vh - mh) / 2 - marginY;
+        const maxY = (vh - mh) / 2 + marginY;
+        panY = Math.min(Math.max(panY, minY), maxY);
+    } else {
+        panY = Math.min(Math.max(panY, vh - mh - marginY), marginY);
+    }
+}
+
 function updateTransform() {
+    clampPan();
     mapWrapper.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
     syncOverlayPositions();
 }
@@ -657,6 +684,7 @@ function renderPins() {
                     if (draggedItem && draggedItem.obj === pin) {
                         isDragArmed = true;
                         el.classList.add('highlight');
+                        showToast('Перетащите флажок в нужное место');
                     }
                 }, 280);
             }
@@ -833,6 +861,7 @@ function renderLabels() {
                         if (draggedItem && draggedItem.obj === lbl) {
                             isDragArmed = true;
                             el.style.opacity = '0.75';
+                            showToast('Перетащите подпись в нужное место');
                         }
                     }, 280);
                 }
@@ -1029,6 +1058,10 @@ function zoomByFactor(factor) {
     updateTransform();
 }
 
+function isTouchOnUIButton(target) {
+    return Boolean(target && target.closest('.mobile-menu-btn, .undo-fab, .zoom-fab, .joystick-zone, .sidebar, .modal-overlay, .status-bar'));
+}
+
 // Мобильное меню-шторка
 const mobileMenuBtn = document.getElementById('mobileMenuToggle');
 const sidebarEl = document.querySelector('.sidebar');
@@ -1036,10 +1069,16 @@ if (mobileMenuBtn && sidebarEl) {
     mobileMenuBtn.onclick = (e) => {
         e.stopPropagation();
         hideToast();
-        sidebarEl.classList.toggle('open');
+        const isOpen = sidebarEl.classList.toggle('open');
+        const sb = document.getElementById('statusBar');
+        if (sb) sb.style.display = isOpen ? 'none' : '';
     };
     mapContainer.addEventListener('touchstart', () => {
-        if (sidebarEl.classList.contains('open')) sidebarEl.classList.remove('open');
+        if (sidebarEl.classList.contains('open')) {
+            sidebarEl.classList.remove('open');
+            const sb = document.getElementById('statusBar');
+            if (sb) sb.style.display = '';
+        }
     }, { passive: true });
 }
 
@@ -1114,10 +1153,10 @@ function updateJoystickPos(touch) {
 
 // Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
 let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
-let lastTouchX = 0, lastTouchY = 0, touchMoved = false, paintDelayTimer = null, pendingPaintTarget = null;
+let lastTouchX = 0, lastTouchY = 0, touchMoved = false, wasMultiTouch = false, paintDelayTimer = null, pendingPaintTarget = null;
 
 mapContainer.addEventListener('touchstart', (e) => {
-    if (isModalCooldown()) return;
+    if (isModalCooldown() || isTouchOnUIButton(e.target)) return;
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
 
     if (mapTouches.length === 1) {
@@ -1125,6 +1164,7 @@ mapContainer.addEventListener('touchstart', (e) => {
         lastTouchX = t.clientX;
         lastTouchY = t.clientY;
         touchMoved = false;
+        wasMultiTouch = false;
 
         if (state.mode === 'view') {
             isTouchPanning = true;
@@ -1132,13 +1172,17 @@ mapContainer.addEventListener('touchstart', (e) => {
             if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
             if (state.fillAction === 'add' && !state.selectedFaction) {
                 showToast('Выберите фракцию в меню (☰)');
-                if (sidebarEl) sidebarEl.classList.add('open');
+                if (sidebarEl) {
+                    sidebarEl.classList.add('open');
+                    const sb = document.getElementById('statusBar');
+                    if (sb) sb.style.display = 'none';
+                }
                 return;
             }
             pendingPaintTarget = { x: t.clientX, y: t.clientY };
             clearTimeout(paintDelayTimer);
             paintDelayTimer = setTimeout(() => {
-                if (!pendingPaintTarget) return;
+                if (!pendingPaintTarget || wasMultiTouch) return;
                 isTouchPainting = true;
                 strokeHistorySaved = false;
                 const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
@@ -1149,6 +1193,7 @@ mapContainer.addEventListener('touchstart', (e) => {
             }, 65);
         }
     } else if (mapTouches.length >= 2) {
+        wasMultiTouch = true;
         clearTimeout(paintDelayTimer);
         pendingPaintTarget = null;
         isTouchPanning = false;
@@ -1230,7 +1275,7 @@ mapContainer.addEventListener('touchmove', (e) => {
 mapContainer.addEventListener('touchend', (e) => {
     clearTimeout(paintDelayTimer);
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
-    if (pendingPaintTarget && mapTouches.length === 0 && !touchMoved && state.mode === 'fill') {
+    if (pendingPaintTarget && mapTouches.length === 0 && !touchMoved && !wasMultiTouch && state.mode === 'fill' && !isTouchOnUIButton(e.target)) {
         strokeHistorySaved = false;
         const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
         if (el && el.id && el.id.startsWith('svg_')) {
@@ -1239,7 +1284,7 @@ mapContainer.addEventListener('touchend', (e) => {
         }
     }
     pendingPaintTarget = null;
-    if (!touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown()) {
+    if (!wasMultiTouch && !touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown() && !isTouchOnUIButton(e.target)) {
         const t = e.changedTouches[0];
         if (t && t.identifier !== joyTouchId) {
             const rect = baseCanvas.getBoundingClientRect();
