@@ -1017,6 +1017,13 @@ window.addEventListener('keydown', (e) => {
 
     if (openModalId || isTyping) return;
 
+    if (e.code === 'Space') {
+        e.preventDefault();
+        const menuBtn = document.getElementById('mobileMenuToggle');
+        if (menuBtn) menuBtn.click();
+        return;
+    }
+
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
         e.preventDefault();
         if (e.shiftKey) redo();
