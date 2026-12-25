@@ -1,4 +1,4 @@
-const CACHE_NAME = 'warhammer-chronicles-v14';
+const CACHE_NAME = 'warhammer-chronicles-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const ASSETS = [
   './app.js',
   './map_base_hq.webp',
   './borders_baked_2x.webp',
+  './map_base_mob.webp',
+  './borders_baked_mob.webp',
+  './logo_hammer.png',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

@@ -31,9 +31,9 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
     background-clip: padding-box;
 }
 
-.scroll-box::-webkit-scrollbar { width: 9px; }
+.scroll-box::-webkit-scrollbar { width: 10px; }
 .scroll-box::-webkit-scrollbar-thumb {
-    border: 2.5px solid transparent;
+    border: 3px solid transparent;
     background-clip: padding-box;
 }
 
@@ -87,8 +87,8 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .color-picker-rect {
     -webkit-appearance: none;
     appearance: none;
-    width: 96px;
-    height: 32px;
+    width: 64px;
+    height: 30px;
     padding: 2px;
     background: var(--input-bg);
     border: 1px solid #544533;
@@ -102,9 +102,10 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
     padding-top: 8px;
     border-top: 1px solid #362d23;
     text-align: center;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--text-muted);
-    letter-spacing: 0.4px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
 }
 .author-footer a {
     color: var(--gold-bright);
@@ -149,13 +150,13 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 .search-clear:hover { color: var(--gold-bright); }
 
 .stats-bar {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
     background: var(--input-bg); border: 1px solid #453a2d; border-radius: 5px;
-    padding: 7px 4px; font-size: 11.5px; color: var(--text-main); margin-bottom: 8px;
+    padding: 7px 4px; font-size: 11px; color: var(--text-main); margin-bottom: 8px;
 }
-.stat-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
-.stat-lbl { position: relative; display: inline-block; white-space: nowrap; }
-.stat-ico { position: absolute; right: 100%; margin-right: 3px; top: 1px; font-style: normal; font-size: 10px; }
+.stat-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; overflow: hidden; }
+.stat-lbl { display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+.stat-ico { font-style: normal; font-size: 10px; line-height: 1; }
 .stat-col b { color: var(--gold-bright); font-size: 14px; }
 
 .scroll-box {
@@ -224,7 +225,8 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
     text-shadow: 0 0 4px rgba(245, 232, 200, 0.95), 0 0 8px rgba(245, 232, 200, 0.85);
     white-space: nowrap; z-index: 4; user-select: none;
 }
-.map-label.editable { pointer-events: auto; cursor: pointer; border-bottom: 1px dashed #8a2323; }
+.map-label.editable { pointer-events: auto; cursor: pointer; border-bottom: 1px dashed #8a2323; transition: transform 0.12s ease; }
+.map-label.highlight { transform: translate(-50%, -50%) scale(1.22); z-index: 9; color: #7a1c1c; }
 
 .modal-overlay {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
@@ -396,27 +398,34 @@ body.is-mobile .sidebar {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 248px;
-    max-width: 78vw;
+    width: calc(256px + env(safe-area-inset-left));
+    max-width: 82vw;
     z-index: 1100;
     transform: translateX(-105%);
     transition: transform 0.24s ease;
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.88);
     overflow-x: hidden;
+    touch-action: pan-y;
 }
 body.is-mobile .sidebar.open { transform: translateX(0); }
 body.is-mobile .controls-scroll {
-    padding: 10px 8px 16px 10px;
+    padding: 10px 8px 16px max(12px, env(safe-area-inset-left));
     overflow-x: hidden;
+    touch-action: pan-y;
+}
+body.is-mobile .scroll-box::-webkit-scrollbar { width: 7px; }
+body.is-mobile .scroll-box::-webkit-scrollbar-thumb {
+    border: 1.5px solid transparent;
+    background-clip: padding-box;
 }
 body.is-mobile .scroll-box .list-item {
-    margin-right: 4px;
+    margin-right: 2px;
 }
 body.is-mobile .header {
     min-height: calc(56px + env(safe-area-inset-top));
     padding-top: max(10px, env(safe-area-inset-top));
     padding-bottom: 10px;
-    padding-left: 52px;
+    padding-left: max(54px, calc(env(safe-area-inset-left) + 48px));
     padding-right: 8px;
     display: flex;
     align-items: center;
@@ -462,6 +471,11 @@ body.is-mobile .toast {
     white-space: nowrap;
     max-width: 90vw;
     text-align: center;
+}
+@media (orientation: landscape) {
+    body.is-mobile .toast {
+        bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+    }
 }
 body.is-mobile .modal {
     width: 340px;

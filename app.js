@@ -3,6 +3,7 @@ let isPanning = false, isPaintingProvinces = false, dragMoved = false;
 let startX = 0, startY = 0, draggedItem = null;
 let dragHoldTimer = null, isDragArmed = false;
 let dragStartClientX = 0, dragStartClientY = 0;
+let dragOffsetX = 0, dragOffsetY = 0;
 
 const mapContainer = document.getElementById('mapContainer');
 const mapWrapper = document.getElementById('mapWrapper');
@@ -55,20 +56,23 @@ async function init() {
     renderLabels();
 
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = 'Стик/2 пальца — двигать, удержание — перенос метки';
+        document.getElementById('statusBar').textContent = 'Стик — двигать карту, удержание — перенос метки';
         const fillHint = document.querySelector('#fillBox div:last-child');
         if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
         document.querySelectorAll('.section-title span').forEach(sp => {
             sp.textContent = sp.textContent.replace(' (1–4)', '').replace(' (ПКМ — ред.)', '');
         });
+        const bordersEl = document.getElementById('bordersOverlay');
+        if (bordersEl) bordersEl.src = 'borders_baked_mob.webp';
     }
 
     const img = new Image();
     img.onload = () => setupCanvases(img);
     img.onerror = () => {
-        document.getElementById('statusBar').textContent = 'Файл map_clean.png не найден в папке system';
+        document.getElementById('statusBar').textContent = 'Файл карты не найден';
     };
-    img.src = MAP_IMAGE_SRC + '?t=' + Date.now();
+    const activeMapSrc = IS_MOBILE ? 'map_base_mob.webp' : MAP_IMAGE_SRC;
+    img.src = activeMapSrc;
 }
 
 function remapEraProvincesToNearest() {
@@ -513,17 +517,13 @@ function clampPan() {
     const marginY = vh * 0.12;
 
     if (mw <= vw) {
-        const minX = (vw - mw) / 2 - marginX;
-        const maxX = (vw - mw) / 2 + marginX;
-        panX = Math.min(Math.max(panX, minX), maxX);
+        panX = (vw - mw) / 2;
     } else {
         panX = Math.min(Math.max(panX, vw - mw - marginX), marginX);
     }
 
     if (mh <= vh) {
-        const minY = (vh - mh) / 2 - marginY;
-        const maxY = (vh - mh) / 2 + marginY;
-        panY = Math.min(Math.max(panY, minY), maxY);
+        panY = (vh - mh) / 2;
     } else {
         panY = Math.min(Math.max(panY, vh - mh - marginY), marginY);
     }
@@ -623,7 +623,11 @@ window.addEventListener('mouseup', () => {
     if (draggedItem) {
         draggedItem.el.classList.remove('highlight');
         draggedItem.el.style.opacity = '';
-        if (dragMoved) saveState();
+        hideToast();
+        if (dragMoved) {
+            saveState();
+            showToast(draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена');
+        }
         draggedItem = null;
         isDragArmed = false;
     }
@@ -692,6 +696,8 @@ function renderPins() {
         el.ontouchstart = (e) => {
             if (e.touches.length === 1) {
                 e.stopPropagation();
+                lastTouchX = e.touches[0].clientX;
+                lastTouchY = e.touches[0].clientY;
                 dragMoved = false;
                 isDragArmed = false;
                 draggedItem = { obj: pin, el };
@@ -699,6 +705,11 @@ function renderPins() {
                 dragHoldTimer = setTimeout(() => {
                     if (draggedItem && draggedItem.obj === pin) {
                         isDragArmed = true;
+                        const rect = baseCanvas.getBoundingClientRect();
+                        const touchMapX = (lastTouchX - rect.left) / scale;
+                        const touchMapY = (lastTouchY - rect.top) / scale;
+                        dragOffsetX = (pin.xPercent / 100) * baseCanvas.width - touchMapX;
+                        dragOffsetY = (pin.yPercent / 100) * baseCanvas.height - touchMapY;
                         el.classList.add('highlight');
                         if (navigator.vibrate) navigator.vibrate(25);
                         showToast('Перетащите флажок в нужное место');
@@ -869,6 +880,8 @@ function renderLabels() {
             el.ontouchstart = (e) => {
                 if (e.touches.length === 1) {
                     e.stopPropagation();
+                    lastTouchX = e.touches[0].clientX;
+                    lastTouchY = e.touches[0].clientY;
                     dragMoved = false;
                     isDragArmed = false;
                     draggedItem = { obj: lbl, el };
@@ -876,7 +889,12 @@ function renderLabels() {
                     dragHoldTimer = setTimeout(() => {
                         if (draggedItem && draggedItem.obj === lbl) {
                             isDragArmed = true;
-                            el.style.opacity = '0.75';
+                            const rect = baseCanvas.getBoundingClientRect();
+                            const touchMapX = (lastTouchX - rect.left) / scale;
+                            const touchMapY = (lastTouchY - rect.top) / scale;
+                            dragOffsetX = (lbl.xPercent / 100) * baseCanvas.width - touchMapX;
+                            dragOffsetY = (lbl.yPercent / 100) * baseCanvas.height - touchMapY;
+                            el.classList.add('highlight');
                             if (navigator.vibrate) navigator.vibrate(25);
                             showToast('Перетащите подпись в нужное место');
                         }
@@ -1066,6 +1084,10 @@ function isTouchOnUIButton(target) {
 const mobileMenuBtn = document.getElementById('mobileMenuToggle');
 const sidebarEl = document.querySelector('.sidebar');
 if (mobileMenuBtn && sidebarEl) {
+    sidebarEl.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    sidebarEl.addEventListener('touchmove', (e) => e.stopPropagation(), { passive: true });
+    sidebarEl.addEventListener('touchend', (e) => e.stopPropagation(), { passive: true });
+
     mobileMenuBtn.onclick = (e) => {
         e.stopPropagation();
         hideToast();
@@ -1225,8 +1247,8 @@ mapContainer.addEventListener('touchmove', (e) => {
                 dragMoved = true;
             }
             const rect = baseCanvas.getBoundingClientRect();
-            const x = Math.round((t.clientX - rect.left) / scale);
-            const y = Math.round((t.clientY - rect.top) / scale);
+            const x = Math.round((t.clientX - rect.left) / scale + dragOffsetX);
+            const y = Math.round((t.clientY - rect.top) / scale + dragOffsetY);
             draggedItem.obj.xPercent = Math.min(Math.max(0, +(x / baseCanvas.width * 100).toFixed(2)), 100);
             draggedItem.obj.yPercent = Math.min(Math.max(0, +(y / baseCanvas.height * 100).toFixed(2)), 100);
             draggedItem.el.dataset.xp = draggedItem.obj.xPercent;
@@ -1286,15 +1308,17 @@ mapContainer.addEventListener('touchend', (e) => {
     pendingPaintTarget = null;
     if (!wasMultiTouch && !touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown() && !isTouchOnUIButton(e.target)) {
         const t = e.changedTouches[0];
-        if (t && t.identifier !== joyTouchId) {
+        if (t && t.identifier !== joyTouchId && (state.mode === 'pin' || state.mode === 'label')) {
             const rect = baseCanvas.getBoundingClientRect();
             const x = Math.round((t.clientX - rect.left) / scale);
             const y = Math.round((t.clientY - rect.top) / scale);
-            if (state.mode === 'pin') {
-                openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
-            } else if (state.mode === 'label') {
-                openNewLabelModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
-            }
+            const xp = +(x / baseCanvas.width * 100).toFixed(2);
+            const yp = +(y / baseCanvas.height * 100).toFixed(2);
+            setTimeout(() => {
+                if (wasMultiTouch || isModalCooldown()) return;
+                if (state.mode === 'pin') openNewPinModal(xp, yp);
+                else if (state.mode === 'label') openNewLabelModal(xp, yp);
+            }, 65);
         }
     }
     if (isTouchPainting && strokeHistorySaved) {

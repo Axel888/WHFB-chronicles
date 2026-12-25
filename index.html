@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<!--
+  Проект: Летопись Старого Света (WHFB Chronicles)
+  Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+  Все права на интерфейс, компиляцию карты и код принадлежат автору.
+-->
+<html lang="ru" data-author="AxelXander">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -13,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231e1b18' stroke='%23d4af37' stroke-width='4'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='36'>🚩</text></svg>">
-    <link rel="stylesheet" href="style.css?v=3.5">
+    <link rel="stylesheet" href="style.css?v=3.6">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -111,7 +116,7 @@
                 <input type="file" id="inpAutoJson" accept=".json" style="display:none" onchange="importData(event)">
             </div>
         </div>
-        <div class="author-footer">Летопись Старого Света • <a href="https://github.com" target="_blank" rel="noopener">by AxelXander</a></div>
+        <div class="author-footer">Летопись Старого Света • <a href="https://github.com/AxelXander/WHFB-chronicles" target="_blank" rel="noopener">by AxelXander</a></div>
     </div>
 </div>
 <div class="map-container" id="mapContainer">
@@ -123,20 +128,20 @@
     </div>
     <div id="labelsLayer"></div>
     <div id="pinsLayer"></div>
-    <div class="undo-fab">
-        <button onclick="undo()" title="Отменить">
+    <div class="undo-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
+        <button onclick="event.stopPropagation(); undo()" title="Отменить">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
         </button>
-        <button onclick="redo()" title="Вернуть">
+        <button onclick="event.stopPropagation(); redo()" title="Вернуть">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
         </button>
     </div>
     <div class="joystick-zone" id="joystickZone" title="Джойстик перемещения карты">
         <div class="joystick-stick" id="joystickStick"></div>
     </div>
-    <div class="zoom-fab">
-        <button onclick="zoomByFactor(1.25)" title="Приблизить">+</button>
-        <button onclick="zoomByFactor(0.8)" title="Отдалить">−</button>
+    <div class="zoom-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
+        <button onclick="event.stopPropagation(); zoomByFactor(1.25)" title="Приблизить">+</button>
+        <button onclick="event.stopPropagation(); zoomByFactor(0.8)" title="Отдалить">−</button>
     </div>
     <div class="status-bar" id="statusBar">ПКМ или колесо — двигать карту, клавиши 1–4 — инструменты</div>
 </div>
@@ -232,7 +237,7 @@
 <script src="provinces.js?v=3.5"></script>
 <script src="data.js?v=1.0"></script>
 <script src="tools.js?v=1.0"></script>
-<script src="app.js?v=3.0"></script>
+<script src="app.js?v=3.6"></script>
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
