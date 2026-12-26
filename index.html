@@ -28,9 +28,7 @@
         />
         <link rel="icon" type="image/png" href="logo_hammer.png" />
         <link rel="preload" as="image" href="borders_baked_mob.webp" media="(max-width: 900px)" fetchpriority="high" />
-        <link rel="preload" as="image" href="map_base_mob.webp" media="(max-width: 900px)" />
         <link rel="preload" as="image" href="borders_baked_2x.webp" media="(min-width: 901px)" fetchpriority="high" />
-        <link rel="preload" as="image" href="map_base_hq.webp" media="(min-width: 901px)" />
         <link rel="stylesheet" href="style.css?v=3.8" />
         <meta name="color-scheme" content="dark" />
         <meta name="darkreader-lock" />
@@ -50,7 +48,12 @@
                     <div class="section-title">
                         <span data-i18n="secEra">1. Активная эпоха</span>
                         <div style="display: flex; gap: 3px">
-                            <button class="btn btn-sm" onclick="openEraModal(false)" data-i18n-title="btnAddEraTitle" title="Добавить эпоху">
+                            <button
+                                class="btn btn-sm"
+                                onclick="openEraModal(false)"
+                                data-i18n-title="btnAddEraTitle"
+                                title="Добавить эпоху"
+                            >
                                 <span class="era-plus">+</span>
                             </button>
                             <button
@@ -82,19 +85,63 @@
                     <div class="section-title">
                         <span id="secToolsTitle" data-i18n="secToolsDesktop">2. Инструменты (1–4)</span>
                         <div style="display: flex; gap: 3px">
-                            <button class="btn btn-sm" onclick="undo()" data-i18n-title="btnUndoTitle" title="Отменить (Ctrl + Z)">↩</button>
-                            <button class="btn btn-sm" onclick="redo()" data-i18n-title="btnRedoTitle" title="Вернуть (Ctrl + Shift + Z)">↪</button>
+                            <button
+                                class="btn btn-sm"
+                                onclick="undo()"
+                                data-i18n-title="btnUndoTitle"
+                                title="Отменить (Ctrl + Z)"
+                            >
+                                ↩
+                            </button>
+                            <button
+                                class="btn btn-sm"
+                                onclick="redo()"
+                                data-i18n-title="btnRedoTitle"
+                                title="Вернуть (Ctrl + Shift + Z)"
+                            >
+                                ↪
+                            </button>
                         </div>
                     </div>
                     <div class="mode-buttons">
-                        <button class="btn active" id="modeView" onclick="setMode('view')" data-i18n="modeView" data-i18n-title="modeViewTitle" title="Клавиша 1">
+                        <button
+                            class="btn active"
+                            id="modeView"
+                            onclick="setMode('view')"
+                            data-i18n="modeView"
+                            data-i18n-title="modeViewTitle"
+                            title="Клавиша 1"
+                        >
                             🖐 Обзор
                         </button>
-                        <button class="btn" id="modePin" onclick="setMode('pin')" data-i18n="modePin" data-i18n-title="modePinTitle" title="Клавиша 2">🚩 Флажок</button>
-                        <button class="btn" id="modeFill" onclick="setMode('fill')" data-i18n="modeFill" data-i18n-title="modeFillTitle" title="Клавиша 3">
+                        <button
+                            class="btn"
+                            id="modePin"
+                            onclick="setMode('pin')"
+                            data-i18n="modePin"
+                            data-i18n-title="modePinTitle"
+                            title="Клавиша 2"
+                        >
+                            🚩 Флажок
+                        </button>
+                        <button
+                            class="btn"
+                            id="modeFill"
+                            onclick="setMode('fill')"
+                            data-i18n="modeFill"
+                            data-i18n-title="modeFillTitle"
+                            title="Клавиша 3"
+                        >
                             🎨 Заливка
                         </button>
-                        <button class="btn" id="modeLabel" onclick="setMode('label')" data-i18n="modeLabel" data-i18n-title="modeLabelTitle" title="Клавиша 4">
+                        <button
+                            class="btn"
+                            id="modeLabel"
+                            onclick="setMode('label')"
+                            data-i18n="modeLabel"
+                            data-i18n-title="modeLabelTitle"
+                            title="Клавиша 4"
+                        >
                             📝 Подпись
                         </button>
                     </div>
@@ -107,7 +154,11 @@
                                 <span class="tool-sym">−</span><span data-i18n="fillRemove">Убрать</span>
                             </button>
                         </div>
-                        <div id="fillHintText" data-i18n="fillHintDesktop" style="font-size: 11px; color: var(--text-muted); margin-top: 5px">
+                        <div
+                            id="fillHintText"
+                            data-i18n="fillHintDesktop"
+                            style="font-size: 11px; color: var(--text-muted); margin-top: 5px"
+                        >
                             Кликните или проведите с зажатой ЛКМ по регионам
                         </div>
                     </div>
@@ -116,7 +167,9 @@
                 <div>
                     <div class="section-title">
                         <span data-i18n="secFactions">3. Фракции</span>
-                        <button class="btn btn-sm" data-i18n="btnNewFaction" onclick="openFactionModal()">+ Новая</button>
+                        <button class="btn btn-sm" data-i18n="btnNewFaction" onclick="openFactionModal()">
+                            + Новая
+                        </button>
                     </div>
                     <div class="search-wrap">
                         <input
@@ -144,13 +197,19 @@
                     <div class="section-title"><span data-i18n="secPins">4. Флажки и хроника</span></div>
                     <div class="stats-bar" id="readingStats">
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">✅</i><span data-i18n="statRead">Прочитано</span></span><b id="statRead">0</b>
+                            <span class="stat-lbl"
+                                ><i class="stat-ico">✅</i><span data-i18n="statRead">Прочитано</span></span
+                            ><b id="statRead">0</b>
                         </div>
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">📖</i><span data-i18n="statReading">Читаю</span></span><b id="statReading">0</b>
+                            <span class="stat-lbl"
+                                ><i class="stat-ico">📖</i><span data-i18n="statReading">Читаю</span></span
+                            ><b id="statReading">0</b>
                         </div>
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">⏳</i><span data-i18n="statPlan">В планах</span></span><b id="statPlan">0</b>
+                            <span class="stat-lbl"
+                                ><i class="stat-ico">⏳</i><span data-i18n="statPlan">В планах</span></span
+                            ><b id="statPlan">0</b>
                         </div>
                     </div>
                     <div class="search-wrap">
@@ -194,8 +253,15 @@
                         >
                             📥 Загрузить файл настроек
                         </button>
-                        <button class="btn" data-i18n="btnSaveJson" onclick="exportData()">💾 Скачать файл настроек (бэкап)</button>
-                        <button class="btn btn-danger" id="btnClearPaint" data-i18n="btnClearPaint" onclick="confirmClearEraPaint()">
+                        <button class="btn" data-i18n="btnSaveJson" onclick="exportData()">
+                            💾 Скачать файл настроек (бэкап)
+                        </button>
+                        <button
+                            class="btn btn-danger"
+                            id="btnClearPaint"
+                            data-i18n="btnClearPaint"
+                            onclick="confirmClearEraPaint()"
+                        >
                             🧹 Сброс заливки эпохи
                         </button>
                         <input
@@ -220,7 +286,6 @@
                 </div>
             </div>
         </div>
-
 
         <main class="map-container" id="mapContainer">
             <div id="mapWrapper">
@@ -309,12 +374,16 @@
         <div class="modal-overlay" id="pinModal">
             <div class="modal">
                 <h2 id="modalTitle">Событие / Персонаж</h2>
-                <div class="form-group"><label data-i18n="lblPinName">Имя персонажа или события</label><input type="text" id="pinName" /></div>
+                <div class="form-group">
+                    <label data-i18n="lblPinName">Имя персонажа или события</label><input type="text" id="pinName" />
+                </div>
                 <div class="form-group">
                     <label data-i18n="lblPinFaction">Фракция</label
                     ><select id="pinFaction"></select>
                 </div>
-                <div class="form-group"><label data-i18n="lblPinBook">Книга и цикл</label><input type="text" id="pinBook" /></div>
+                <div class="form-group">
+                    <label data-i18n="lblPinBook">Книга и цикл</label><input type="text" id="pinBook" />
+                </div>
                 <div class="form-group">
                     <label data-i18n="lblPinEras">Эпохи</label>
                     <div class="eras-checklist" id="pinErasList"></div>
@@ -327,14 +396,26 @@
                         <option value="В планах" data-i18n="filterPlan">⏳ В планах</option>
                     </select>
                 </div>
-                <div class="form-group"><label data-i18n="lblPinNotes">Заметки</label><textarea id="pinNotes" rows="3"></textarea></div>
+                <div class="form-group">
+                    <label data-i18n="lblPinNotes">Заметки</label><textarea id="pinNotes" rows="3"></textarea>
+                </div>
                 <div class="modal-actions">
-                    <button class="btn btn-danger" data-i18n="btnDelete" id="deletePinBtn" onclick="deleteCurrentPin()" style="width: auto">
+                    <button
+                        class="btn btn-danger"
+                        data-i18n="btnDelete"
+                        id="deletePinBtn"
+                        onclick="deleteCurrentPin()"
+                        style="width: auto"
+                    >
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('pinModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" data-i18n="btnSave" onclick="savePin()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('pinModal')" style="width: auto">
+                            Отмена
+                        </button>
+                        <button class="btn active" data-i18n="btnSave" onclick="savePin()" style="width: auto">
+                            Сохранить
+                        </button>
                     </div>
                 </div>
             </div>
@@ -344,7 +425,9 @@
         <div class="modal-overlay" id="factionModal">
             <div class="modal" style="width: 360px">
                 <h2 id="factionModalTitle">Фракция</h2>
-                <div class="form-group"><label data-i18n="lblFacName">Название фракции</label><input type="text" id="facNameInput" /></div>
+                <div class="form-group">
+                    <label data-i18n="lblFacName">Название фракции</label><input type="text" id="facNameInput" />
+                </div>
                 <div class="form-group">
                     <label data-i18n="lblFacColor">Цвет на карте</label
                     ><input type="color" id="facColorInput" class="color-picker-rect" value="#d97706" />
@@ -360,8 +443,17 @@
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('factionModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" data-i18n="btnSave" onclick="saveFaction()" style="width: auto">Сохранить</button>
+                        <button
+                            class="btn"
+                            data-i18n="btnCancel"
+                            onclick="closeModal('factionModal')"
+                            style="width: auto"
+                        >
+                            Отмена
+                        </button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveFaction()" style="width: auto">
+                            Сохранить
+                        </button>
                     </div>
                 </div>
             </div>
@@ -371,11 +463,17 @@
         <div class="modal-overlay" id="eraModal">
             <div class="modal" style="width: 360px">
                 <h2 id="eraModalTitle">Эпоха</h2>
-                <div class="form-group"><label data-i18n="lblEraName">Название эпохи</label><input type="text" id="eraNameInput" /></div>
+                <div class="form-group">
+                    <label data-i18n="lblEraName">Название эпохи</label><input type="text" id="eraNameInput" />
+                </div>
                 <div class="modal-actions">
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('eraModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" data-i18n="btnSave" onclick="saveEra()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('eraModal')" style="width: auto">
+                            Отмена
+                        </button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveEra()" style="width: auto">
+                            Сохранить
+                        </button>
                     </div>
                 </div>
             </div>
@@ -385,7 +483,9 @@
         <div class="modal-overlay" id="labelModal">
             <div class="modal" style="width: 360px">
                 <h2 id="labelModalTitle">Название региона</h2>
-                <div class="form-group"><label data-i18n="lblLabelText">Текст на карте</label><input type="text" id="labelTextInput" /></div>
+                <div class="form-group">
+                    <label data-i18n="lblLabelText">Текст на карте</label><input type="text" id="labelTextInput" />
+                </div>
                 <div class="form-group">
                     <label data-i18n="lblLabelSize">Размер шрифта (px)</label
                     ><input type="number" id="labelSizeInput" min="8" max="48" value="14" />
@@ -401,8 +501,17 @@
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('labelModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" data-i18n="btnSave" onclick="saveLabel()" style="width: auto">Сохранить</button>
+                        <button
+                            class="btn"
+                            data-i18n="btnCancel"
+                            onclick="closeModal('labelModal')"
+                            style="width: auto"
+                        >
+                            Отмена
+                        </button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveLabel()" style="width: auto">
+                            Сохранить
+                        </button>
                     </div>
                 </div>
             </div>
@@ -415,8 +524,22 @@
                 <p id="confirmText" style="font-size: 13px; margin-bottom: 14px; line-height: 1.4"></p>
                 <div class="modal-actions">
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('confirmModal')" style="width: auto">Отмена</button>
-                        <button class="btn btn-danger active" data-i18n="btnConfirm" id="confirmOkBtn" style="width: auto">Подтвердить</button>
+                        <button
+                            class="btn"
+                            data-i18n="btnCancel"
+                            onclick="closeModal('confirmModal')"
+                            style="width: auto"
+                        >
+                            Отмена
+                        </button>
+                        <button
+                            class="btn btn-danger active"
+                            data-i18n="btnConfirm"
+                            id="confirmOkBtn"
+                            style="width: auto"
+                        >
+                            Подтвердить
+                        </button>
                     </div>
                 </div>
             </div>
@@ -425,7 +548,11 @@
         <!-- Модалка: Выбор языка при первом запуске -->
         <div class="modal-overlay" id="welcomeLangModal">
             <div class="modal" style="width: 370px; text-align: center">
-                <img src="logo_hammer.png" style="width: 38px; height: 38px; margin: 0 auto 8px; display: block" alt="" />
+                <img
+                    src="logo_hammer.png"
+                    style="width: 38px; height: 38px; margin: 0 auto 8px; display: block"
+                    alt=""
+                />
                 <h2 style="text-align: center">Выберите язык / Choose Language</h2>
                 <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
                     Вы всегда сможете переключить язык кнопкой в шапке.<br />
@@ -433,7 +560,10 @@
                 </p>
                 <label class="checkbox-row" style="justify-content: center; margin-bottom: 14px; font-size: 11.5px">
                     <input type="checkbox" id="welcomeApplyPresets" checked />
-                    <span>Перевести стартовые эпохи, фракции и регионы<br />Translate starter eras, factions &amp; regions</span>
+                    <span
+                        >Перевести стартовые эпохи, фракции и регионы<br />Translate starter eras, factions &amp;
+                        regions</span
+                    >
                 </label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
                     <button class="btn active" onclick="confirmWelcomeLang('ru')">🇷🇺 Русский</button>

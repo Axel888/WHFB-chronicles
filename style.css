@@ -132,10 +132,16 @@ html[lang='en'] .header h1 {
     justify-content: center;
     transition: 0.15s;
 }
-.lang-fab:hover {
-    background: #42382c;
+@media (hover: hover) {
+    .lang-fab:hover,
+    .mobile-menu-btn:hover {
+        background: #42382c;
+    }
 }
-
+.lang-fab:active,
+.mobile-menu-btn:active {
+    background: #4d3e2a;
+}
 
 .controls-scroll {
     padding: 12px 6px 16px 12px;
@@ -734,9 +740,6 @@ canvas {
     cursor: pointer;
     outline: none;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
-}
-.mobile-menu-btn:hover {
-    background: #42382c;
 }
 .mobile-menu-btn:focus,
 .mobile-menu-btn:focus-visible {

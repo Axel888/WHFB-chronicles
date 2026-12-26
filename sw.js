@@ -2,20 +2,19 @@
  * Проект: Летопись Старого Света (WHFB Chronicles)
  * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
  * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * Service Worker для работы офлайн (PWA)
  * ========================================================================== */
-const CACHE_NAME = 'warhammer-chronicles-v18';
+
+const CACHE_NAME = 'warhammer-chronicles-v21';
 const ASSETS = [
     './',
     './index.html',
     './style.css',
     './data.js',
+    './i18n.js',
     './tools.js',
     './provinces.js',
     './app.js',
-    './map_base_hq.webp',
-    './borders_baked_2x.webp',
-    './map_base_mob.webp',
-    './borders_baked_mob.webp',
     './logo_hammer.png',
     './manifest.json',
     './icon-192.png',
@@ -76,7 +75,11 @@ self.addEventListener('fetch', (e) => {
         caches.match(e.request, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
             return fetch(e.request).then((resp) => {
-                if (e.request.url.startsWith('https://fonts.gstatic.com')) {
+                if (
+                    resp &&
+                    resp.ok &&
+                    (e.request.url.startsWith('https://fonts.gstatic.com') || url.pathname.endsWith('.webp'))
+                ) {
                     const copy = resp.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
                 }
