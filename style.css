@@ -67,7 +67,7 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
 }
 
 .controls-scroll {
-    padding: 12px; overflow-y: scroll; scrollbar-gutter: stable; flex: 1;
+    padding: 12px 6px 16px 12px; overflow-y: auto; flex: 1;
     display: flex; flex-direction: column; gap: 12px;
     padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
