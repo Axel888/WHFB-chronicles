@@ -1203,7 +1203,9 @@ function zoomByFactor(factor) {
 function isTouchOnUIButton(target) {
     return Boolean(
         target &&
-        target.closest('.mobile-menu-btn, .undo-fab, .zoom-fab, .joystick-zone, .sidebar, .modal-overlay, .status-bar'),
+        target.closest(
+            '.mobile-menu-btn, .lang-fab, .undo-fab, .zoom-fab, .joystick-zone, .sidebar, .modal-overlay, .status-bar',
+        ),
     );
 }
 

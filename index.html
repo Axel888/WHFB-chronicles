@@ -37,24 +37,27 @@
     </head>
     <body>
         <button id="mobileMenuToggle" class="mobile-menu-btn" title="Свернуть / развернуть меню">☰</button>
+        <button id="langToggleBtn" class="lang-fab" onclick="toggleLanguage()" title="Switch language">RU</button>
 
         <div class="sidebar">
             <div class="header">
                 <img src="logo_hammer.png" class="header-logo" alt="" />
                 <h1>Летопись Старого Света</h1>
             </div>
+
             <div class="controls-scroll">
                 <div>
                     <div class="section-title">
-                        <span>1. Активная эпоха</span>
+                        <span data-i18n="secEra">1. Активная эпоха</span>
                         <div style="display: flex; gap: 3px">
-                            <button class="btn btn-sm" onclick="openEraModal(false)" title="Добавить эпоху">
+                            <button class="btn btn-sm" onclick="openEraModal(false)" data-i18n-title="btnAddEraTitle" title="Добавить эпоху">
                                 <span class="era-plus">+</span>
                             </button>
                             <button
                                 class="btn btn-sm"
                                 id="btnEditEra"
                                 onclick="openEraModal(true)"
+                                data-i18n-title="btnEditEraTitle"
                                 title="Переименовать эпоху"
                             >
                                 <span class="flip-pen">✎</span>
@@ -63,6 +66,7 @@
                                 class="btn btn-sm btn-danger"
                                 id="btnDelEra"
                                 onclick="confirmDeleteEra()"
+                                data-i18n-title="btnDelEraTitle"
                                 title="Удалить эпоху"
                             >
                                 ✕
@@ -76,34 +80,34 @@
 
                 <div>
                     <div class="section-title">
-                        <span>2. Инструменты (1–4)</span>
+                        <span id="secToolsTitle" data-i18n="secToolsDesktop">2. Инструменты (1–4)</span>
                         <div style="display: flex; gap: 3px">
-                            <button class="btn btn-sm" onclick="undo()" title="Отменить (Ctrl + Z)">↩</button>
-                            <button class="btn btn-sm" onclick="redo()" title="Вернуть (Ctrl + Shift + Z)">↪</button>
+                            <button class="btn btn-sm" onclick="undo()" data-i18n-title="btnUndoTitle" title="Отменить (Ctrl + Z)">↩</button>
+                            <button class="btn btn-sm" onclick="redo()" data-i18n-title="btnRedoTitle" title="Вернуть (Ctrl + Shift + Z)">↪</button>
                         </div>
                     </div>
                     <div class="mode-buttons">
-                        <button class="btn active" id="modeView" onclick="setMode('view')" title="Клавиша 1">
+                        <button class="btn active" id="modeView" onclick="setMode('view')" data-i18n="modeView" data-i18n-title="modeViewTitle" title="Клавиша 1">
                             🖐 Обзор
                         </button>
-                        <button class="btn" id="modePin" onclick="setMode('pin')" title="Клавиша 2">🚩 Флажок</button>
-                        <button class="btn" id="modeFill" onclick="setMode('fill')" title="Клавиша 3">
+                        <button class="btn" id="modePin" onclick="setMode('pin')" data-i18n="modePin" data-i18n-title="modePinTitle" title="Клавиша 2">🚩 Флажок</button>
+                        <button class="btn" id="modeFill" onclick="setMode('fill')" data-i18n="modeFill" data-i18n-title="modeFillTitle" title="Клавиша 3">
                             🎨 Заливка
                         </button>
-                        <button class="btn" id="modeLabel" onclick="setMode('label')" title="Клавиша 4">
+                        <button class="btn" id="modeLabel" onclick="setMode('label')" data-i18n="modeLabel" data-i18n-title="modeLabelTitle" title="Клавиша 4">
                             📝 Подпись
                         </button>
                     </div>
                     <div class="tool-box" id="fillBox">
                         <div style="display: flex; gap: 6px">
                             <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')">
-                                <span class="tool-sym">+</span>Добавить
+                                <span class="tool-sym">+</span><span data-i18n="fillAdd">Добавить</span>
                             </button>
                             <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')">
-                                <span class="tool-sym">−</span>Убрать
+                                <span class="tool-sym">−</span><span data-i18n="fillRemove">Убрать</span>
                             </button>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px">
+                        <div id="fillHintText" data-i18n="fillHintDesktop" style="font-size: 11px; color: var(--text-muted); margin-top: 5px">
                             Кликните или проведите с зажатой ЛКМ по регионам
                         </div>
                     </div>
@@ -111,13 +115,14 @@
 
                 <div>
                     <div class="section-title">
-                        <span>3. Фракции</span>
-                        <button class="btn btn-sm" onclick="openFactionModal()">+ Новая</button>
+                        <span data-i18n="secFactions">3. Фракции</span>
+                        <button class="btn btn-sm" data-i18n="btnNewFaction" onclick="openFactionModal()">+ Новая</button>
                     </div>
                     <div class="search-wrap">
                         <input
                             type="text"
                             id="factionSearch"
+                            data-i18n-ph="factionSearchPh"
                             placeholder="Поиск фракции..."
                             oninput="onSearchInput('factionSearch', 'clearFacSearch', renderFactions)"
                         />
@@ -131,27 +136,28 @@
                     <div class="scroll-box" id="factionList"></div>
                     <label class="checkbox-row">
                         <input type="checkbox" id="dimOthers" onchange="renderVectorProvinces()" />
-                        Приглушать другие фракции
+                        <span data-i18n="dimOthersLabel">Приглушать другие фракции</span>
                     </label>
                 </div>
 
                 <div>
-                    <div class="section-title"><span>4. Флажки и хроника</span></div>
+                    <div class="section-title"><span data-i18n="secPins">4. Флажки и хроника</span></div>
                     <div class="stats-bar" id="readingStats">
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">✅</i>Прочитано</span><b id="statRead">0</b>
+                            <span class="stat-lbl"><i class="stat-ico">✅</i><span data-i18n="statRead">Прочитано</span></span><b id="statRead">0</b>
                         </div>
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">📖</i>Читаю</span><b id="statReading">0</b>
+                            <span class="stat-lbl"><i class="stat-ico">📖</i><span data-i18n="statReading">Читаю</span></span><b id="statReading">0</b>
                         </div>
                         <div class="stat-col">
-                            <span class="stat-lbl"><i class="stat-ico">⏳</i>В планах</span><b id="statPlan">0</b>
+                            <span class="stat-lbl"><i class="stat-ico">⏳</i><span data-i18n="statPlan">В планах</span></span><b id="statPlan">0</b>
                         </div>
                     </div>
                     <div class="search-wrap">
                         <input
                             type="text"
                             id="pinSearch"
+                            data-i18n-ph="pinSearchPh"
                             placeholder="Поиск по книге или персонажу..."
                             oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)"
                         />
@@ -163,31 +169,33 @@
                         >
                     </div>
                     <select id="filterStatus" aria-label="Фильтр по статусу чтения" onchange="renderPins()">
-                        <option value="all">Все статусы чтения</option>
-                        <option value="Прочитано">✅ Прочитано</option>
-                        <option value="Читаю">📖 Читаю</option>
-                        <option value="В планах">⏳ В планах</option>
+                        <option value="all" data-i18n="filterAll">Все статусы чтения</option>
+                        <option value="Прочитано" data-i18n="filterRead">✅ Прочитано</option>
+                        <option value="Читаю" data-i18n="filterReading">📖 Читаю</option>
+                        <option value="В планах" data-i18n="filterPlan">⏳ В планах</option>
                     </select>
                     <div class="scroll-box" id="pinsSideList" style="max-height: 130px"></div>
                     <label class="checkbox-row">
                         <input type="checkbox" id="toggleLabels" checked onchange="renderLabels()" />
-                        Показывать названия регионов
+                        <span data-i18n="toggleLabelsLabel">Показывать названия регионов</span>
                     </label>
                 </div>
 
                 <div>
-                    <div class="section-title"><span>5. Данные и карта</span></div>
+                    <div class="section-title"><span data-i18n="secData">5. Данные и карта</span></div>
                     <div style="display: flex; flex-direction: column; gap: 6px">
                         <button
                             class="btn"
                             id="btnAutoFile"
+                            data-i18n="btnLoadJson"
+                            data-i18n-title="btnLoadJsonTitle"
                             onclick="document.getElementById('inpAutoJson').click()"
                             title="Загрузить сохранённый файл настроек из другой папки"
                         >
                             📥 Загрузить файл настроек
                         </button>
-                        <button class="btn" onclick="exportData()">💾 Скачать файл настроек (бэкап)</button>
-                        <button class="btn btn-danger" id="btnClearPaint" onclick="confirmClearEraPaint()">
+                        <button class="btn" data-i18n="btnSaveJson" onclick="exportData()">💾 Скачать файл настроек (бэкап)</button>
+                        <button class="btn btn-danger" id="btnClearPaint" data-i18n="btnClearPaint" onclick="confirmClearEraPaint()">
                             🧹 Сброс заливки эпохи
                         </button>
                         <input
@@ -200,17 +208,19 @@
                     </div>
                 </div>
                 <div class="author-footer">
-                    Летопись Старого Света •
+                    <span data-i18n="footerTitle">Летопись Старого Света</span> •
                     <a href="https://github.com/AxelXander/WHFB-chronicles" target="_blank" rel="noopener"
                         >by AxelXander</a
                     ><br />
                     <span style="font-size: 9.5px; opacity: 0.85"
-                        >Неофициальный фанатский проект.<span class="mob-br"> </span>Warhammer Fantasy &copy; Games
-                        Workshop.</span
+                        ><span data-i18n="footerDisclaimer">Неофициальный фанатский проект.</span
+                        ><span class="mob-br"> </span
+                        ><span data-i18n="footerCopyright">Warhammer Fantasy &copy; Games Workshop.</span></span
                     >
                 </div>
             </div>
         </div>
+
 
         <main class="map-container" id="mapContainer">
             <div id="mapWrapper">
@@ -299,32 +309,32 @@
         <div class="modal-overlay" id="pinModal">
             <div class="modal">
                 <h2 id="modalTitle">Событие / Персонаж</h2>
-                <div class="form-group"><label>Имя персонажа или события</label><input type="text" id="pinName" /></div>
+                <div class="form-group"><label data-i18n="lblPinName">Имя персонажа или события</label><input type="text" id="pinName" /></div>
                 <div class="form-group">
-                    <label>Фракция</label
+                    <label data-i18n="lblPinFaction">Фракция</label
                     ><select id="pinFaction"></select>
                 </div>
-                <div class="form-group"><label>Книга и цикл</label><input type="text" id="pinBook" /></div>
+                <div class="form-group"><label data-i18n="lblPinBook">Книга и цикл</label><input type="text" id="pinBook" /></div>
                 <div class="form-group">
-                    <label>Эпохи</label>
+                    <label data-i18n="lblPinEras">Эпохи</label>
                     <div class="eras-checklist" id="pinErasList"></div>
                 </div>
                 <div class="form-group">
-                    <label>Статус</label>
+                    <label data-i18n="lblPinStatus">Статус</label>
                     <select id="pinStatus">
-                        <option value="Прочитано">✅ Прочитано</option>
-                        <option value="Читаю">📖 Читаю</option>
-                        <option value="В планах">⏳ В планах</option>
+                        <option value="Прочитано" data-i18n="filterRead">✅ Прочитано</option>
+                        <option value="Читаю" data-i18n="filterReading">📖 Читаю</option>
+                        <option value="В планах" data-i18n="filterPlan">⏳ В планах</option>
                     </select>
                 </div>
-                <div class="form-group"><label>Заметки</label><textarea id="pinNotes" rows="3"></textarea></div>
+                <div class="form-group"><label data-i18n="lblPinNotes">Заметки</label><textarea id="pinNotes" rows="3"></textarea></div>
                 <div class="modal-actions">
-                    <button class="btn btn-danger" id="deletePinBtn" onclick="deleteCurrentPin()" style="width: auto">
+                    <button class="btn btn-danger" data-i18n="btnDelete" id="deletePinBtn" onclick="deleteCurrentPin()" style="width: auto">
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" onclick="closeModal('pinModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" onclick="savePin()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('pinModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" data-i18n="btnSave" onclick="savePin()" style="width: auto">Сохранить</button>
                     </div>
                 </div>
             </div>
@@ -334,14 +344,15 @@
         <div class="modal-overlay" id="factionModal">
             <div class="modal" style="width: 360px">
                 <h2 id="factionModalTitle">Фракция</h2>
-                <div class="form-group"><label>Название фракции</label><input type="text" id="facNameInput" /></div>
+                <div class="form-group"><label data-i18n="lblFacName">Название фракции</label><input type="text" id="facNameInput" /></div>
                 <div class="form-group">
-                    <label>Цвет на карте</label
+                    <label data-i18n="lblFacColor">Цвет на карте</label
                     ><input type="color" id="facColorInput" class="color-picker-rect" value="#d97706" />
                 </div>
                 <div class="modal-actions">
                     <button
                         class="btn btn-danger"
+                        data-i18n="btnDelete"
                         id="deleteFactionBtn"
                         onclick="deleteCurrentFaction()"
                         style="width: auto"
@@ -349,8 +360,8 @@
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" onclick="closeModal('factionModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" onclick="saveFaction()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('factionModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveFaction()" style="width: auto">Сохранить</button>
                     </div>
                 </div>
             </div>
@@ -360,11 +371,11 @@
         <div class="modal-overlay" id="eraModal">
             <div class="modal" style="width: 360px">
                 <h2 id="eraModalTitle">Эпоха</h2>
-                <div class="form-group"><label>Название эпохи</label><input type="text" id="eraNameInput" /></div>
+                <div class="form-group"><label data-i18n="lblEraName">Название эпохи</label><input type="text" id="eraNameInput" /></div>
                 <div class="modal-actions">
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" onclick="closeModal('eraModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" onclick="saveEra()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('eraModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveEra()" style="width: auto">Сохранить</button>
                     </div>
                 </div>
             </div>
@@ -374,14 +385,15 @@
         <div class="modal-overlay" id="labelModal">
             <div class="modal" style="width: 360px">
                 <h2 id="labelModalTitle">Название региона</h2>
-                <div class="form-group"><label>Текст на карте</label><input type="text" id="labelTextInput" /></div>
+                <div class="form-group"><label data-i18n="lblLabelText">Текст на карте</label><input type="text" id="labelTextInput" /></div>
                 <div class="form-group">
-                    <label>Размер шрифта (px)</label
+                    <label data-i18n="lblLabelSize">Размер шрифта (px)</label
                     ><input type="number" id="labelSizeInput" min="8" max="48" value="14" />
                 </div>
                 <div class="modal-actions">
                     <button
                         class="btn btn-danger"
+                        data-i18n="btnDelete"
                         id="deleteLabelBtn"
                         onclick="deleteCurrentLabel()"
                         style="width: auto"
@@ -389,8 +401,8 @@
                         Удалить
                     </button>
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" onclick="closeModal('labelModal')" style="width: auto">Отмена</button>
-                        <button class="btn active" onclick="saveLabel()" style="width: auto">Сохранить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('labelModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" data-i18n="btnSave" onclick="saveLabel()" style="width: auto">Сохранить</button>
                     </div>
                 </div>
             </div>
@@ -399,21 +411,42 @@
         <!-- Модалка: Подтверждение -->
         <div class="modal-overlay" id="confirmModal">
             <div class="modal" style="width: 360px">
-                <h2>Подтверждение</h2>
+                <h2 data-i18n="modalConfirmTitle">Подтверждение</h2>
                 <p id="confirmText" style="font-size: 13px; margin-bottom: 14px; line-height: 1.4"></p>
                 <div class="modal-actions">
                     <div style="display: flex; gap: 8px; margin-left: auto">
-                        <button class="btn" onclick="closeModal('confirmModal')" style="width: auto">Отмена</button>
-                        <button class="btn btn-danger active" id="confirmOkBtn" style="width: auto">Подтвердить</button>
+                        <button class="btn" data-i18n="btnCancel" onclick="closeModal('confirmModal')" style="width: auto">Отмена</button>
+                        <button class="btn btn-danger active" data-i18n="btnConfirm" id="confirmOkBtn" style="width: auto">Подтвердить</button>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Модалка: Выбор языка при первом запуске -->
+        <div class="modal-overlay" id="welcomeLangModal">
+            <div class="modal" style="width: 370px; text-align: center">
+                <img src="logo_hammer.png" style="width: 38px; height: 38px; margin: 0 auto 8px; display: block" alt="" />
+                <h2 style="text-align: center">Выберите язык / Choose Language</h2>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4">
+                    Вы всегда сможете переключить язык кнопкой в шапке.<br />
+                    You can switch the language anytime in the header.
+                </p>
+                <label class="checkbox-row" style="justify-content: center; margin-bottom: 14px; font-size: 11.5px">
+                    <input type="checkbox" id="welcomeApplyPresets" checked />
+                    <span>Перевести стартовые эпохи, фракции и регионы<br />Translate starter eras, factions &amp; regions</span>
+                </label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+                    <button class="btn active" onclick="confirmWelcomeLang('ru')">🇷🇺 Русский</button>
+                    <button class="btn active" onclick="confirmWelcomeLang('en')">🇬🇧 English</button>
+                </div>
+            </div>
+        </div>
+
         <script defer src="provinces.js?v=3.8"></script>
-        <script defer src="data.js?v=1.0"></script>
+        <script defer src="data.js?v=1.1"></script>
+        <script defer src="i18n.js?v=1.0"></script>
         <script defer src="tools.js?v=1.0"></script>
-        <script defer src="app.js?v=3.7"></script>
+        <script defer src="app.js?v=3.9"></script>
         <script>
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
