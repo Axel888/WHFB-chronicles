@@ -958,3 +958,12 @@ body.is-mobile .modal select,
 body.is-mobile .modal textarea {
     font-size: 16px;
 }
+body.is-mobile .author-footer {
+    font-size: 10px;
+    white-space: normal;
+    line-height: 1.4;
+}
+body.is-mobile .mob-br {
+    display: block;
+    height: 0;
+}
