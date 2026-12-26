@@ -185,7 +185,10 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
         }
     }, { passive: false });
     overlay.addEventListener('touchmove', (e) => {
-        if (e.target === overlay) e.preventDefault();
+        const modalBox = overlay.querySelector('.modal');
+        if (e.target === overlay || !modalBox || modalBox.scrollHeight <= modalBox.clientHeight) {
+            e.preventDefault();
+        }
         e.stopPropagation();
     }, { passive: false });
 });
@@ -243,7 +246,7 @@ function openEraModal(isEdit) {
     document.getElementById('eraModalTitle').textContent = isEdit ? 'Переименовать эпоху' : 'Новая эпоха';
     document.getElementById('eraNameInput').value = isEdit && era ? era.name : '';
     document.getElementById('eraModal').style.display = 'flex';
-    document.getElementById('eraNameInput').focus();
+    if (!IS_MOBILE) document.getElementById('eraNameInput').focus();
 }
 
 function saveEra() {
@@ -448,7 +451,7 @@ function openFactionModal(faction = null) {
     document.getElementById('facColorInput').value = faction ? faction.color : '#d97706';
     document.getElementById('deleteFactionBtn').style.display = faction ? 'block' : 'none';
     document.getElementById('factionModal').style.display = 'flex';
-    document.getElementById('facNameInput').focus();
+    if (!IS_MOBILE) document.getElementById('facNameInput').focus();
 }
 
 function saveFaction() {
@@ -817,7 +820,7 @@ function openNewPinModal(xPercent, yPercent) {
     renderPinErasChecklist(defEra);
     document.getElementById('deletePinBtn').style.display = 'none';
     document.getElementById('pinModal').style.display = 'flex';
-    document.getElementById('pinName').focus();
+    if (!IS_MOBILE) document.getElementById('pinName').focus();
 }
 
 function openEditPinModal(pin) {
@@ -944,7 +947,7 @@ function openNewLabelModal(xPercent, yPercent) {
     document.getElementById('labelSizeInput').value = 14;
     document.getElementById('deleteLabelBtn').style.display = 'none';
     document.getElementById('labelModal').style.display = 'flex';
-    document.getElementById('labelTextInput').focus();
+    if (!IS_MOBILE) document.getElementById('labelTextInput').focus();
 }
 
 function openEditLabelModal(lbl) {
@@ -954,7 +957,7 @@ function openEditLabelModal(lbl) {
     document.getElementById('labelSizeInput').value = lbl.size || 14;
     document.getElementById('deleteLabelBtn').style.display = 'block';
     document.getElementById('labelModal').style.display = 'flex';
-    document.getElementById('labelTextInput').focus();
+    if (!IS_MOBILE) document.getElementById('labelTextInput').focus();
 }
 
 function saveLabel() {
@@ -1230,7 +1233,7 @@ function isAnyOverlayOpen() {
     if (sidebarEl && sidebarEl.classList.contains('open')) return true;
     const modals = document.querySelectorAll('.modal-overlay');
     for (let i = 0; i < modals.length; i++) {
-        if (modals[i].style.display === 'flex') return true;
+        if (window.getComputedStyle(modals[i]).display !== 'none') return true;
     }
     return false;
 }
