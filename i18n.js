@@ -456,6 +456,29 @@ function toggleLanguage() {
     setLanguage(next, false);
 }
 
+function syncHistoryLocale() {
+    if (typeof state === 'undefined') return;
+    const targetPresets = getLocalizedPresets(currentLang);
+
+    state.pins.forEach((p) => {
+        const stdRu = DEFAULT_PINS.find((x) => x.id === p.id);
+        const stdEn = targetPresets.pins.find((x) => x.id === p.id);
+        if (stdRu && stdEn && (p.name === stdRu.name || (PRESETS_EN.pins[p.id] && p.name === PRESETS_EN.pins[p.id].name))) {
+            p.name = stdEn.name;
+            p.book = stdEn.book;
+            p.notes = stdEn.notes;
+        }
+    });
+
+    state.labels.forEach((l) => {
+        const stdRu = DEFAULT_LABELS.find((x) => x.id === l.id);
+        const stdEn = targetPresets.labels.find((x) => x.id === l.id);
+        if (stdRu && stdEn && (l.text === stdRu.text || l.text === PRESETS_EN.labels[l.id])) {
+            l.text = stdEn.text;
+        }
+    });
+}
+
 function confirmWelcomeLang(lang) {
     const applyPresets = document.getElementById('welcomeApplyPresets').checked;
     setLanguage(lang, applyPresets);

@@ -24,6 +24,7 @@ function applySnapshot(snap) {
     state.pins = snap.pins;
     state.labels = snap.labels;
     state.eraProvinces = snap.eraProvinces || {};
+    if (typeof syncHistoryLocale === 'function') syncHistoryLocale();
     renderVectorProvinces();
     saveState();
     renderPins();
