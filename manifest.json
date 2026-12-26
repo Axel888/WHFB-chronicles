@@ -1,21 +1,46 @@
 {
+    "id": "/WHFB-chronicles/",
     "name": "Летопись Старого Света",
     "short_name": "Хроники WHFB",
+    "description": "Интерактивная карта мира Warhammer Fantasy Battles: хронология эпох, контроль территорий фракциями и трекер прочитанных книг.",
+    "lang": "ru",
+    "dir": "ltr",
+    "scope": "/WHFB-chronicles/",
     "start_url": "./index.html",
     "display": "standalone",
     "orientation": "any",
     "background_color": "#0d0c0a",
     "theme_color": "#1e1b18",
+    "categories": ["books", "entertainment", "utilities"],
+    "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
     "icons": [
         {
             "src": "icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "screenshot-wide.png",
+            "sizes": "1280x800",
+            "type": "image/png",
+            "form_factor": "wide",
+            "label": "Интерактивная карта мира и хронология эпох на ПК"
+        },
+        {
+            "src": "screenshot-mobile.png",
+            "sizes": "540x960",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "Мобильная версия карты с игровым стиком управления"
         }
     ]
 }
