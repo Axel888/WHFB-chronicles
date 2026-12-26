@@ -1,4 +1,4 @@
-<h2><img src="logo_hammer.png" width="32" align="absmiddle" alt=""> Chronicles of the Old World / Летопись Старого Света</h2>
+<h1.5><img src="logo_hammer.png" width="30" align="absmiddle" alt=""> Chronicles of the Old World / Летопись Старого Света</h1.5>
 
 **[🇬🇧 English](#en)** • **[🇷🇺 Русский](#ru)**
 
