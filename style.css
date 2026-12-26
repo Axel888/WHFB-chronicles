@@ -458,7 +458,7 @@ body.is-mobile .scroll-box::-webkit-scrollbar-thumb {
     background-clip: padding-box;
 }
 body.is-mobile .header {
-    min-height: calc(56px + env(safe-area-inset-top));
+    height: calc(56px + env(safe-area-inset-top));
     padding-top: max(10px, env(safe-area-inset-top));
     padding-bottom: 10px;
     padding-left: calc(max(10px, env(safe-area-inset-left)) + 44px);
