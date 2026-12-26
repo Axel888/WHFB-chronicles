@@ -3,28 +3,37 @@
  * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
  * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
  * ========================================================================== */
-let scale = 0.6, panX = 0, panY = 0;
-let isPanning = false, isPaintingProvinces = false, dragMoved = false;
-let startX = 0, startY = 0, draggedItem = null;
-let dragHoldTimer = null, isDragArmed = false;
-let dragStartClientX = 0, dragStartClientY = 0;
-let dragOffsetX = 0, dragOffsetY = 0;
+let scale = 0.6,
+    panX = 0,
+    panY = 0;
+let isPanning = false,
+    isPaintingProvinces = false,
+    dragMoved = false;
+let startX = 0,
+    startY = 0,
+    draggedItem = null;
+let dragHoldTimer = null,
+    isDragArmed = false;
+let dragStartClientX = 0,
+    dragStartClientY = 0;
+let dragOffsetX = 0,
+    dragOffsetY = 0;
 
 const mapContainer = document.getElementById('mapContainer');
 const mapWrapper = document.getElementById('mapWrapper');
-const IS_MOBILE = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+const IS_MOBILE = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 if (IS_MOBILE) document.body.classList.add('is-mobile');
 
 function migrateDefaultFactionColors() {
     const updates = {
         highelves: { old: ['#3b82f6', '#0d9488', '#0ea5e9'], next: '#0891b2' },
-        undead:    { old: ['#0d9488', '#475569'], next: '#334155' },
-        skaven:    { old: ['#4d7c0f'], next: '#84cc16' },
+        undead: { old: ['#0d9488', '#475569'], next: '#334155' },
+        skaven: { old: ['#4d7c0f'], next: '#84cc16' },
         tombkings: { old: ['#ca8a04'], next: '#eab308' },
-        dwarfs:    { old: ['#d97706'], next: '#ea580c' }
+        dwarfs: { old: ['#d97706'], next: '#ea580c' },
     };
     let changed = false;
-    state.factions.forEach(f => {
+    state.factions.forEach((f) => {
         if (f.id === 'bretonnia' && f.name === 'Бретония') {
             f.name = 'Бретонния';
             changed = true;
@@ -37,12 +46,21 @@ function migrateDefaultFactionColors() {
     });
 
     const labelMap = {
-        'НАГГАРОТ': 'Наггарот', 'УЛТУАН': 'Ултуан', 'ЛЮСТРИЯ': 'Люстрия',
-        'ИМПЕРИЯ': 'Империя', 'БРЕТОННИЯ': 'Бретонния', 'БРЕТОНИЯ': 'Бретонния',
-        'КРАЕСВЕТНЫЕ ГОРЫ': 'Краесветные горы', 'НЕЕХАРА': 'Неехара', 'ВЕЛИКИЙ КАТАЙ': 'Великий Катай'
+        НАГГАРОТ: 'Наггарот',
+        УЛТУАН: 'Ултуан',
+        ЛЮСТРИЯ: 'Люстрия',
+        ИМПЕРИЯ: 'Империя',
+        БРЕТОННИЯ: 'Бретонния',
+        БРЕТОНИЯ: 'Бретонния',
+        'КРАЕСВЕТНЫЕ ГОРЫ': 'Краесветные горы',
+        НЕЕХАРА: 'Неехара',
+        'ВЕЛИКИЙ КАТАЙ': 'Великий Катай',
     };
-    state.labels.forEach(l => {
-        if (labelMap[l.text]) { l.text = labelMap[l.text]; changed = true; }
+    state.labels.forEach((l) => {
+        if (labelMap[l.text]) {
+            l.text = labelMap[l.text];
+            changed = true;
+        }
     });
 
     if (changed) saveState();
@@ -51,7 +69,7 @@ function migrateDefaultFactionColors() {
 async function init() {
     await loadLayersFromDB();
     if (IS_MOBILE) {
-        const legEra = state.eras.find(e => e.id === 'era_legends');
+        const legEra = state.eras.find((e) => e.id === 'era_legends');
         if (legEra && legEra.name.includes('(')) legEra.name = 'Время легенд';
     }
     migrateDefaultFactionColors();
@@ -69,7 +87,7 @@ async function init() {
         document.getElementById('statusBar').textContent = '1 палец — двигать карту, 2 пальца — масштаб';
         const fillHint = document.querySelector('#fillBox div:last-child');
         if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
-        document.querySelectorAll('.section-title span').forEach(sp => {
+        document.querySelectorAll('.section-title span').forEach((sp) => {
             sp.textContent = sp.textContent.replace(' (1–4)', '').replace(' (ПКМ — ред.)', '');
         });
     }
@@ -85,15 +103,15 @@ async function init() {
 
 function remapEraProvincesToNearest() {
     if (typeof VECTOR_PROVINCES === 'undefined' || !VECTOR_PROVINCES.length) return;
-    const validIds = new Set(VECTOR_PROVINCES.map(p => p.id));
+    const validIds = new Set(VECTOR_PROVINCES.map((p) => p.id));
     let changed = false;
 
-    Object.keys(state.eraProvinces).forEach(eraId => {
+    Object.keys(state.eraProvinces).forEach((eraId) => {
         const oldMap = state.eraProvinces[eraId];
         if (!oldMap) return;
         const newMap = {};
 
-        Object.keys(oldMap).forEach(key => {
+        Object.keys(oldMap).forEach((key) => {
             const facId = oldMap[key];
             if (validIds.has(key)) {
                 newMap[key] = facId;
@@ -106,7 +124,7 @@ function remapEraProvincesToNearest() {
                 const oy = parseInt(m[2], 10);
                 let bestProv = null;
                 let bestDist = 35;
-                VECTOR_PROVINCES.forEach(p => {
+                VECTOR_PROVINCES.forEach((p) => {
                     const d = Math.hypot(p.cx - ox, p.cy - oy);
                     if (d < bestDist) {
                         bestDist = d;
@@ -166,31 +184,39 @@ function closeModal(id) {
 
 let modalClosedAt = 0;
 function isModalCooldown() {
-    return (Date.now() - modalClosedAt) < 350;
+    return Date.now() - modalClosedAt < 350;
 }
 
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
+document.querySelectorAll('.modal-overlay').forEach((overlay) => {
     overlay.addEventListener('mousedown', (e) => {
         if (e.target === overlay) {
             modalClosedAt = Date.now();
             closeModal(overlay.id);
         }
     });
-    overlay.addEventListener('touchstart', (e) => {
-        if (e.target === overlay) {
-            e.preventDefault();
+    overlay.addEventListener(
+        'touchstart',
+        (e) => {
+            if (e.target === overlay) {
+                e.preventDefault();
+                e.stopPropagation();
+                modalClosedAt = Date.now();
+                closeModal(overlay.id);
+            }
+        },
+        { passive: false },
+    );
+    overlay.addEventListener(
+        'touchmove',
+        (e) => {
+            const modalBox = overlay.querySelector('.modal');
+            if (e.target === overlay || !modalBox || modalBox.scrollHeight <= modalBox.clientHeight) {
+                e.preventDefault();
+            }
             e.stopPropagation();
-            modalClosedAt = Date.now();
-            closeModal(overlay.id);
-        }
-    }, { passive: false });
-    overlay.addEventListener('touchmove', (e) => {
-        const modalBox = overlay.querySelector('.modal');
-        if (e.target === overlay || !modalBox || modalBox.scrollHeight <= modalBox.clientHeight) {
-            e.preventDefault();
-        }
-        e.stopPropagation();
-    }, { passive: false });
+        },
+        { passive: false },
+    );
 });
 
 function onSearchInput(inputId, clearId, renderFn) {
@@ -215,7 +241,7 @@ function renderEras() {
     if (state.activeEra === 'all') allOpt.selected = true;
     sel.appendChild(allOpt);
 
-    state.eras.forEach(era => {
+    state.eras.forEach((era) => {
         const opt = document.createElement('option');
         opt.value = era.id;
         opt.textContent = era.name;
@@ -242,7 +268,7 @@ function switchEra() {
 
 function openEraModal(isEdit) {
     state.editingEraMode = isEdit;
-    const era = state.eras.find(e => e.id === state.activeEra);
+    const era = state.eras.find((e) => e.id === state.activeEra);
     document.getElementById('eraModalTitle').textContent = isEdit ? 'Переименовать эпоху' : 'Новая эпоха';
     document.getElementById('eraNameInput').value = isEdit && era ? era.name : '';
     document.getElementById('eraModal').style.display = 'flex';
@@ -253,7 +279,7 @@ function saveEra() {
     const name = document.getElementById('eraNameInput').value.trim();
     if (!name) return;
     if (state.editingEraMode) {
-        const era = state.eras.find(e => e.id === state.activeEra);
+        const era = state.eras.find((e) => e.id === state.activeEra);
         if (era) era.name = name;
     } else {
         const id = 'era_' + Date.now();
@@ -268,11 +294,11 @@ function saveEra() {
 
 function confirmDeleteEra() {
     if (state.eras.length <= 1) return showToast('Нельзя удалить последнюю эпоху');
-    const era = state.eras.find(e => e.id === state.activeEra);
+    const era = state.eras.find((e) => e.id === state.activeEra);
     openConfirm(`Удалить эпоху «${era.name}» и её заливку?`, () => {
         pushHistory();
         delete state.eraProvinces[state.activeEra];
-        state.eras = state.eras.filter(e => e.id !== state.activeEra);
+        state.eras = state.eras.filter((e) => e.id !== state.activeEra);
         state.activeEra = state.eras[0].id;
         saveState();
         renderEras();
@@ -298,7 +324,10 @@ function applyProvinceAction(provId, isSingleClick = false) {
 
     if (state.fillAction === 'remove') {
         if (map[provId]) {
-            if (!strokeHistorySaved) { pushHistory(); strokeHistorySaved = true; }
+            if (!strokeHistorySaved) {
+                pushHistory();
+                strokeHistorySaved = true;
+            }
             delete map[provId];
             renderVectorProvinces();
         }
@@ -315,7 +344,10 @@ function applyProvinceAction(provId, isSingleClick = false) {
 
     // В режиме «Добавить» ЛКМ красит только если провинция ещё не занята этой фракцией
     if (map[provId] !== state.selectedFaction) {
-        if (!strokeHistorySaved) { pushHistory(); strokeHistorySaved = true; }
+        if (!strokeHistorySaved) {
+            pushHistory();
+            strokeHistorySaved = true;
+        }
         map[provId] = state.selectedFaction;
         renderVectorProvinces();
     }
@@ -325,7 +357,7 @@ function initProvincesLayer(w, h) {
     const svg = document.getElementById('provincesLayer');
     const selSvg = document.getElementById('selectedProvinceLayer');
     if (!svg || typeof VECTOR_PROVINCES === 'undefined') return;
-    [svg, selSvg].forEach(s => {
+    [svg, selSvg].forEach((s) => {
         if (!s) return;
         s.setAttribute('width', w);
         s.setAttribute('height', h);
@@ -335,7 +367,7 @@ function initProvincesLayer(w, h) {
 
     const ns = svg.namespaceURI;
     const frag = document.createDocumentFragment();
-    VECTOR_PROVINCES.forEach(prov => {
+    VECTOR_PROVINCES.forEach((prov) => {
         const path = document.createElementNS(ns, 'path');
         path.setAttribute('id', 'svg_' + prov.id);
         path.setAttribute('d', prov.d);
@@ -346,7 +378,8 @@ function initProvincesLayer(w, h) {
             if (e.button === 0) {
                 e.stopPropagation();
                 if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
-                if (state.fillAction === 'add' && !state.selectedFaction) return showToast('Выберите фракцию в списке слева');
+                if (state.fillAction === 'add' && !state.selectedFaction)
+                    return showToast('Выберите фракцию в списке слева');
                 strokeHistorySaved = false;
                 isPaintingProvinces = true;
                 applyProvinceAction(prov.id, true);
@@ -365,7 +398,10 @@ function initProvincesLayer(w, h) {
         path.onmouseleave = () => {
             const svg = document.getElementById('provincesLayer');
             const selSvg = document.getElementById('selectedProvinceLayer');
-            const eraMap = (state.activeEra !== 'all' && state.eraProvinces[state.activeEra]) ? state.eraProvinces[state.activeEra] : {};
+            const eraMap =
+                state.activeEra !== 'all' && state.eraProvinces[state.activeEra]
+                    ? state.eraProvinces[state.activeEra]
+                    : {};
             const isSelected = state.selectedFaction && eraMap[prov.id] === state.selectedFaction;
             if (!isSelected && svg && path.parentNode === selSvg) {
                 svg.appendChild(path);
@@ -382,14 +418,15 @@ function renderVectorProvinces() {
     const svg = document.getElementById('provincesLayer');
     const selSvg = document.getElementById('selectedProvinceLayer');
     if (!svg || typeof VECTOR_PROVINCES === 'undefined') return;
-    const eraMap = (state.activeEra !== 'all' && state.eraProvinces[state.activeEra]) ? state.eraProvinces[state.activeEra] : {};
+    const eraMap =
+        state.activeEra !== 'all' && state.eraProvinces[state.activeEra] ? state.eraProvinces[state.activeEra] : {};
     const shouldDim = document.getElementById('dimOthers').checked && state.selectedFaction;
 
-    VECTOR_PROVINCES.forEach(prov => {
+    VECTOR_PROVINCES.forEach((prov) => {
         const el = document.getElementById('svg_' + prov.id);
         if (!el) return;
         const facId = eraMap[prov.id];
-        const fac = facId ? state.factions.find(f => f.id === facId) : null;
+        const fac = facId ? state.factions.find((f) => f.id === facId) : null;
 
         if (!fac) {
             el.style.fill = '';
@@ -403,9 +440,9 @@ function renderVectorProvinces() {
             el.style.fill = fac.color;
             if (isSelected) {
                 el.style.fillOpacity = '0.58';
-                el.style.stroke = '#fff7cc';    // цвет обводки
-                el.style.strokeOpacity = '0.9';   // прозрачность линии подсветки границ выбранной фракции (от 0.1 до 1.0)
-                el.style.strokeWidth = '1.5';   // толщина линии подсветки границ выбранной фракции (по дефолту 2.0)
+                el.style.stroke = '#fff7cc'; // цвет обводки
+                el.style.strokeOpacity = '0.9'; // прозрачность линии подсветки границ выбранной фракции (от 0.1 до 1.0)
+                el.style.strokeWidth = '1.5'; // толщина линии подсветки границ выбранной фракции (по дефолту 2.0)
                 el.style.filter = `drop-shadow(0 0 4px #fff3b0) drop-shadow(0 0 8px ${fac.color})`; // радиус размытия свечения (по дефолту 4px и 8px)
                 if (selSvg && el.parentNode !== selSvg) selSvg.appendChild(el);
             } else {
@@ -425,20 +462,28 @@ function renderFactions() {
     const select = document.getElementById('pinFaction');
     const query = document.getElementById('factionSearch').value.toLowerCase();
     const sorted = [...state.factions].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-    list.innerHTML = ''; select.innerHTML = '';
+    list.innerHTML = '';
+    select.innerHTML = '';
 
-    sorted.forEach(f => {
+    sorted.forEach((f) => {
         const opt = document.createElement('option');
-        opt.value = f.id; opt.textContent = f.name; select.appendChild(opt);
+        opt.value = f.id;
+        opt.textContent = f.name;
+        select.appendChild(opt);
         if (query && !f.name.toLowerCase().includes(query)) return;
 
         const item = document.createElement('div');
         item.className = 'list-item' + (state.selectedFaction === f.id ? ' selected' : '');
         item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${escapeHtml(f.color)}"></div><span title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
-        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openFactionModal(f); };
+        item.querySelector('.edit-btn').onclick = (e) => {
+            e.stopPropagation();
+            openFactionModal(f);
+        };
         item.onclick = () => {
-            state.selectedFaction = (state.selectedFaction === f.id) ? null : f.id;
-            renderFactions(); renderVectorProvinces(); renderPins();
+            state.selectedFaction = state.selectedFaction === f.id ? null : f.id;
+            renderFactions();
+            renderVectorProvinces();
+            renderPins();
         };
         list.appendChild(item);
     });
@@ -460,14 +505,19 @@ function saveFaction() {
     if (!name) return;
     const isEdit = Boolean(state.editingFactionId);
     if (isEdit) {
-        const fac = state.factions.find(f => f.id === state.editingFactionId);
-        fac.name = name; fac.color = color;
+        const fac = state.factions.find((f) => f.id === state.editingFactionId);
+        fac.name = name;
+        fac.color = color;
     } else {
         const id = 'fac_' + Date.now();
         state.factions.push({ id, name, color });
         state.selectedFaction = id;
     }
-    saveState(); renderFactions(); renderVectorProvinces(); renderPins(); closeModal('factionModal');
+    saveState();
+    renderFactions();
+    renderVectorProvinces();
+    renderPins();
+    closeModal('factionModal');
     showToast(isEdit ? 'Фракция обновлена' : 'Фракция добавлена');
 }
 
@@ -475,19 +525,22 @@ function deleteCurrentFaction() {
     const id = state.editingFactionId;
     if (!id) return;
     if (state.factions.length <= 1) return showToast('Нельзя удалить последнюю фракцию');
-    const fac = state.factions.find(f => f.id === id);
+    const fac = state.factions.find((f) => f.id === id);
     openConfirm(`Удалить фракцию «${fac.name}» и стереть её заливку со всех эпох?`, () => {
         pushHistory();
-        Object.keys(state.eraProvinces).forEach(eraId => {
+        Object.keys(state.eraProvinces).forEach((eraId) => {
             const map = state.eraProvinces[eraId];
             if (!map) return;
-            Object.keys(map).forEach(provId => {
+            Object.keys(map).forEach((provId) => {
                 if (map[provId] === id) delete map[provId];
             });
         });
-        state.factions = state.factions.filter(f => f.id !== id);
+        state.factions = state.factions.filter((f) => f.id !== id);
         if (state.selectedFaction === id) state.selectedFaction = null;
-        saveState(); renderFactions(); renderVectorProvinces(); renderPins();
+        saveState();
+        renderFactions();
+        renderVectorProvinces();
+        renderPins();
         closeModal('factionModal');
         showToast('Фракция удалена');
     });
@@ -495,34 +548,35 @@ function deleteCurrentFaction() {
 
 function setMode(newMode) {
     state.mode = newMode;
-    document.querySelectorAll('.mode-buttons .btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mode-buttons .btn').forEach((b) => b.classList.remove('active'));
     document.getElementById('mode' + newMode.charAt(0).toUpperCase() + newMode.slice(1)).classList.add('active');
     mapContainer.className = 'map-container mode-' + newMode;
     document.body.classList.toggle('tool-active', newMode !== 'view');
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = (newMode === 'view')
-            ? '1 палец — двигать карту, 2 пальца — масштаб'
-            : 'Стик — двигать карту, удержание — перенос метки';
+        document.getElementById('statusBar').textContent =
+            newMode === 'view'
+                ? '1 палец — двигать карту, 2 пальца — масштаб'
+                : 'Стик — двигать карту, удержание — перенос метки';
     }
-    document.getElementById('fillBox').style.display = (newMode === 'fill') ? 'block' : 'none';
+    document.getElementById('fillBox').style.display = newMode === 'fill' ? 'block' : 'none';
     renderLabels();
 }
 
 function syncOverlayPositions() {
     const w = baseCanvas.width || 1000;
     const h = baseCanvas.height || 1000;
-    document.querySelectorAll('#pinsLayer .pin').forEach(el => {
+    document.querySelectorAll('#pinsLayer .pin').forEach((el) => {
         const xp = parseFloat(el.dataset.xp);
         const yp = parseFloat(el.dataset.yp);
         el.style.left = Math.round(panX + (xp / 100) * w * scale) + 'px';
         el.style.top = Math.round(panY + (yp / 100) * h * scale) + 'px';
     });
-    document.querySelectorAll('#labelsLayer .map-label').forEach(el => {
+    document.querySelectorAll('#labelsLayer .map-label').forEach((el) => {
         const xp = parseFloat(el.dataset.xp);
         const yp = parseFloat(el.dataset.yp);
         const baseSize = parseFloat(el.dataset.size) || 14;
-        el.style.left = (panX + (xp / 100) * w * scale) + 'px';
-        el.style.top = (panY + (yp / 100) * h * scale) + 'px';
+        el.style.left = panX + (xp / 100) * w * scale + 'px';
+        el.style.top = panY + (yp / 100) * h * scale + 'px';
         el.style.fontSize = Math.max(9, Math.round(baseSize * Math.min(Math.max(scale, 0.65), 1.8))) + 'px';
     });
 }
@@ -536,8 +590,8 @@ function clampPan() {
     const marginX = vw * 0.12;
     const marginY = vh * 0.12;
 
-    const isDesktopSidebarOpen = (typeof IS_MOBILE === 'undefined' || !IS_MOBILE) &&
-        !document.body.classList.contains('sidebar-collapsed');
+    const isDesktopSidebarOpen =
+        (typeof IS_MOBILE === 'undefined' || !IS_MOBILE) && !document.body.classList.contains('sidebar-collapsed');
     const sidebarPad = isDesktopSidebarOpen ? 385 : 0;
 
     if (mw <= vw) {
@@ -566,32 +620,37 @@ function getCanvasCoords(e) {
     return { x: Math.round((e.clientX - rect.left) / scale), y: Math.round((e.clientY - rect.top) / scale) };
 }
 
-mapContainer.addEventListener('contextmenu', e => e.preventDefault());
+mapContainer.addEventListener('contextmenu', (e) => e.preventDefault());
 
 let wheelTickScheduled = false;
 
-mapContainer.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const rect = mapContainer.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.10 : 0.91;
-    const fitScale = baseCanvas.width
-        ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
-        : 0.35;
-    const minScale = fitScale * 0.92;
-    const newScale = Math.min(Math.max(minScale, scale * factor), 6);
-    panX = mx - (mx - panX) * (newScale / scale);
-    panY = my - (my - panY) * (newScale / scale);
-    scale = newScale;
+mapContainer.addEventListener(
+    'wheel',
+    (e) => {
+        e.preventDefault();
+        const rect = mapContainer.getBoundingClientRect();
+        const mx = e.clientX - rect.left,
+            my = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        const fitScale = baseCanvas.width
+            ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
+            : 0.35;
+        const minScale = fitScale * 0.92;
+        const newScale = Math.min(Math.max(minScale, scale * factor), 6);
+        panX = mx - (mx - panX) * (newScale / scale);
+        panY = my - (my - panY) * (newScale / scale);
+        scale = newScale;
 
-    if (!wheelTickScheduled) {
-        wheelTickScheduled = true;
-        requestAnimationFrame(() => {
-            updateTransform();
-            wheelTickScheduled = false;
-        });
-    }
-}, { passive: false });
+        if (!wheelTickScheduled) {
+            wheelTickScheduled = true;
+            requestAnimationFrame(() => {
+                updateTransform();
+                wheelTickScheduled = false;
+            });
+        }
+    },
+    { passive: false },
+);
 
 mapContainer.addEventListener('mousedown', (e) => {
     if (IS_MOBILE) return;
@@ -606,14 +665,19 @@ mapContainer.addEventListener('mousedown', (e) => {
     const { x, y } = getCanvasCoords(e);
     if (x < 0 || y < 0 || x > baseCanvas.width || y > baseCanvas.height) return;
     if (state.mode === 'pin') {
-        openNewPinModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+        openNewPinModal(+((x / baseCanvas.width) * 100).toFixed(2), +((y / baseCanvas.height) * 100).toFixed(2));
     } else if (state.mode === 'label') {
-        openNewLabelModal(+(x / baseCanvas.width * 100).toFixed(2), +(y / baseCanvas.height * 100).toFixed(2));
+        openNewLabelModal(+((x / baseCanvas.width) * 100).toFixed(2), +((y / baseCanvas.height) * 100).toFixed(2));
     }
 });
 
 window.addEventListener('mousemove', (e) => {
-    if (isPanning) { panX = e.clientX - startX; panY = e.clientY - startY; updateTransform(); return; }
+    if (isPanning) {
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        updateTransform();
+        return;
+    }
     if (draggedItem) {
         if (!isDragArmed) {
             if (Math.hypot(e.clientX - dragStartClientX, e.clientY - dragStartClientY) > 5) {
@@ -630,8 +694,8 @@ window.addEventListener('mousemove', (e) => {
             dragMoved = true;
         }
         const { x, y } = getCanvasCoords(e);
-        draggedItem.obj.xPercent = Math.min(Math.max(0, +(x / baseCanvas.width * 100).toFixed(2)), 100);
-        draggedItem.obj.yPercent = Math.min(Math.max(0, +(y / baseCanvas.height * 100).toFixed(2)), 100);
+        draggedItem.obj.xPercent = Math.min(Math.max(0, +((x / baseCanvas.width) * 100).toFixed(2)), 100);
+        draggedItem.obj.yPercent = Math.min(Math.max(0, +((y / baseCanvas.height) * 100).toFixed(2)), 100);
         draggedItem.el.dataset.xp = draggedItem.obj.xPercent;
         draggedItem.el.dataset.yp = draggedItem.obj.yPercent;
         syncOverlayPositions();
@@ -654,7 +718,9 @@ window.addEventListener('mouseup', () => {
         hideToast();
         if (dragMoved) {
             saveState();
-            showToast(draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена');
+            showToast(
+                draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена',
+            );
         }
         draggedItem = null;
         isDragArmed = false;
@@ -672,8 +738,10 @@ function confirmClearEraPaint() {
 }
 
 function updateReadingStats() {
-    let read = 0, reading = 0, plan = 0;
-    state.pins.forEach(p => {
+    let read = 0,
+        reading = 0,
+        plan = 0;
+    state.pins.forEach((p) => {
         if (state.activeEra !== 'all' && !(p.eras || []).includes(state.activeEra)) return;
         if (p.status === 'Прочитано') read++;
         else if (p.status === 'Читаю') reading++;
@@ -690,12 +758,12 @@ function renderPins() {
     const statusFilter = document.getElementById('filterStatus').value;
     const shouldDim = document.getElementById('dimOthers').checked && state.selectedFaction;
 
-    state.pins.forEach(pin => {
+    state.pins.forEach((pin) => {
         const pinEras = pin.eras || [];
         if (state.activeEra !== 'all' && !pinEras.includes(state.activeEra)) return;
         if (statusFilter !== 'all' && pin.status !== statusFilter) return;
 
-        const fac = state.factions.find(f => f.id === pin.faction) || state.factions[0];
+        const fac = state.factions.find((f) => f.id === pin.faction) || state.factions[0];
         const el = document.createElement('div');
         el.id = 'pin_el_' + pin.id;
         el.className = 'pin' + (shouldDim && pin.faction !== state.selectedFaction ? ' dimmed' : '');
@@ -762,16 +830,19 @@ function renderPinsList() {
     const q = document.getElementById('pinSearch').value.toLowerCase();
     const statusFilter = document.getElementById('filterStatus').value;
 
-    state.pins.forEach(pin => {
+    state.pins.forEach((pin) => {
         if (state.activeEra !== 'all' && !(pin.eras || []).includes(state.activeEra)) return;
         if (statusFilter !== 'all' && pin.status !== statusFilter) return;
         if (q && !pin.name.toLowerCase().includes(q) && !(pin.book || '').toLowerCase().includes(q)) return;
 
-        const fac = state.factions.find(f => f.id === pin.faction) || state.factions[0];
+        const fac = state.factions.find((f) => f.id === pin.faction) || state.factions[0];
         const item = document.createElement('div');
         item.className = 'list-item';
         item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${escapeHtml(fac.color)}"></div><span title="Найти на карте">${escapeHtml(pin.name)}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
-        item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditPinModal(pin); };
+        item.querySelector('.edit-btn').onclick = (e) => {
+            e.stopPropagation();
+            openEditPinModal(pin);
+        };
         item.onclick = () => {
             focusOnPin(pin);
             if (IS_MOBILE && sidebarEl) sidebarEl.classList.remove('open');
@@ -800,7 +871,7 @@ function focusOnPin(pin) {
 function renderPinErasChecklist(selectedIds) {
     const box = document.getElementById('pinErasList');
     box.innerHTML = '';
-    state.eras.forEach(era => {
+    state.eras.forEach((era) => {
         const lbl = document.createElement('label');
         lbl.innerHTML = `<input type="checkbox" value="${escapeHtml(era.id)}" ${selectedIds.includes(era.id) ? 'checked' : ''}> ${escapeHtml(era.name)}`;
         box.appendChild(lbl);
@@ -839,7 +910,7 @@ function openEditPinModal(pin) {
 function savePin() {
     const name = document.getElementById('pinName').value.trim();
     if (!name) return showToast('Введите имя персонажа или события');
-    const checkedEras = Array.from(document.querySelectorAll('#pinErasList input:checked')).map(cb => cb.value);
+    const checkedEras = Array.from(document.querySelectorAll('#pinErasList input:checked')).map((cb) => cb.value);
     if (!checkedEras.length) return showToast('Выберите хотя бы одну эпоху');
 
     pushHistory();
@@ -849,11 +920,11 @@ function savePin() {
         book: document.getElementById('pinBook').value.trim(),
         eras: checkedEras,
         status: document.getElementById('pinStatus').value,
-        notes: document.getElementById('pinNotes').value.trim()
+        notes: document.getElementById('pinNotes').value.trim(),
     };
     const isEditPin = Boolean(state.editingPinId);
     if (isEditPin) {
-        const idx = state.pins.findIndex(p => p.id === state.editingPinId);
+        const idx = state.pins.findIndex((p) => p.id === state.editingPinId);
         state.pins[idx] = { ...state.pins[idx], ...data };
     } else {
         state.pins.push({ id: Date.now(), ...state.pendingCoords, ...data });
@@ -867,7 +938,7 @@ function savePin() {
 function deleteCurrentPin() {
     openConfirm('Удалить этот флажок?', () => {
         pushHistory();
-        state.pins = state.pins.filter(p => p.id !== state.editingPinId);
+        state.pins = state.pins.filter((p) => p.id !== state.editingPinId);
         saveState();
         renderPins();
         closeModal('pinModal');
@@ -879,7 +950,7 @@ function renderLabels() {
     const layer = document.getElementById('labelsLayer');
     layer.innerHTML = '';
     if (!document.getElementById('toggleLabels').checked) return;
-    state.labels.forEach(lbl => {
+    state.labels.forEach((lbl) => {
         const el = document.createElement('div');
         el.className = 'map-label' + (state.mode === 'label' ? ' editable' : '');
         el.dataset.xp = lbl.xPercent;
@@ -968,8 +1039,11 @@ function saveLabel() {
     pushHistory();
     const isEditLabel = Boolean(state.editingLabelId);
     if (isEditLabel) {
-        const lbl = state.labels.find(x => x.id === state.editingLabelId);
-        if (lbl) { lbl.text = text; lbl.size = size; }
+        const lbl = state.labels.find((x) => x.id === state.editingLabelId);
+        if (lbl) {
+            lbl.text = text;
+            lbl.size = size;
+        }
     } else {
         state.labels.push({ id: Date.now(), ...state.pendingCoords, text, size });
     }
@@ -982,7 +1056,7 @@ function saveLabel() {
 function deleteCurrentLabel() {
     openConfirm('Удалить это название региона?', () => {
         pushHistory();
-        state.labels = state.labels.filter(x => x.id !== state.editingLabelId);
+        state.labels = state.labels.filter((x) => x.id !== state.editingLabelId);
         saveState();
         renderLabels();
         closeModal('labelModal');
@@ -1023,57 +1097,61 @@ function importData(event) {
     reader.readAsText(file);
 }
 
-window.addEventListener('keydown', (e) => {
-    const modals = ['confirmModal', 'pinModal', 'factionModal', 'eraModal', 'labelModal'];
-    const openModalId = modals.find(id => document.getElementById(id).style.display === 'flex');
-    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+window.addEventListener(
+    'keydown',
+    (e) => {
+        const modals = ['confirmModal', 'pinModal', 'factionModal', 'eraModal', 'labelModal'];
+        const openModalId = modals.find((id) => document.getElementById(id).style.display === 'flex');
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
 
-    if (e.key === 'Escape' && openModalId) {
-        e.preventDefault();
-        closeModal(openModalId);
-        return;
-    }
-    if (e.key === 'Enter' && openModalId && document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        if (openModalId === 'confirmModal') document.getElementById('confirmOkBtn').click();
-        else if (openModalId === 'pinModal') savePin();
-        else if (openModalId === 'factionModal') saveFaction();
-        else if (openModalId === 'eraModal') saveEra();
-        else if (openModalId === 'labelModal') saveLabel();
-        return;
-    }
-
-    if (openModalId || isTyping) return;
-
-    if (e.code === 'Space') {
-        e.preventDefault();
-        const menuBtn = document.getElementById('mobileMenuToggle');
-        if (menuBtn) menuBtn.click();
-        return;
-    }
-
-    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
-        e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-        return;
-    }
-
-    const modeKeys = {
-        Digit1: 'view',
-        Digit2: 'pin',
-        Digit3: 'fill',
-        Digit4: 'label'
-    };
-    if (modeKeys[e.code]) {
-        if (modeKeys[e.code] === 'fill' && state.activeEra === 'all') {
-            showToast('Выберите конкретную эпоху для заливки');
+        if (e.key === 'Escape' && openModalId) {
+            e.preventDefault();
+            closeModal(openModalId);
             return;
         }
-        e.preventDefault();
-        setMode(modeKeys[e.code]);
-    }
-}, true);
+        if (e.key === 'Enter' && openModalId && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            if (openModalId === 'confirmModal') document.getElementById('confirmOkBtn').click();
+            else if (openModalId === 'pinModal') savePin();
+            else if (openModalId === 'factionModal') saveFaction();
+            else if (openModalId === 'eraModal') saveEra();
+            else if (openModalId === 'labelModal') saveLabel();
+            return;
+        }
+
+        if (openModalId || isTyping) return;
+
+        if (e.code === 'Space') {
+            e.preventDefault();
+            const menuBtn = document.getElementById('mobileMenuToggle');
+            if (menuBtn) menuBtn.click();
+            return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
+            e.preventDefault();
+            if (e.shiftKey) redo();
+            else undo();
+            return;
+        }
+
+        const modeKeys = {
+            Digit1: 'view',
+            Digit2: 'pin',
+            Digit3: 'fill',
+            Digit4: 'label',
+        };
+        if (modeKeys[e.code]) {
+            if (modeKeys[e.code] === 'fill' && state.activeEra === 'all') {
+                showToast('Выберите конкретную эпоху для заливки');
+                return;
+            }
+            e.preventDefault();
+            setMode(modeKeys[e.code]);
+        }
+    },
+    true,
+);
 
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -1082,7 +1160,8 @@ document.addEventListener('click', (e) => {
 
 init();
 
-let prevViewportW = window.innerWidth, prevViewportH = window.innerHeight;
+let prevViewportW = window.innerWidth,
+    prevViewportH = window.innerHeight;
 window.addEventListener('resize', () => {
     if (!baseCanvas.width) return;
     const newW = mapContainer.clientWidth;
@@ -1122,7 +1201,10 @@ function zoomByFactor(factor) {
 }
 
 function isTouchOnUIButton(target) {
-    return Boolean(target && target.closest('.mobile-menu-btn, .undo-fab, .zoom-fab, .joystick-zone, .sidebar, .modal-overlay, .status-bar'));
+    return Boolean(
+        target &&
+        target.closest('.mobile-menu-btn, .undo-fab, .zoom-fab, .joystick-zone, .sidebar, .modal-overlay, .status-bar'),
+    );
 }
 
 // Мобильное меню-шторка
@@ -1146,27 +1228,39 @@ if (mobileMenuBtn && sidebarEl) {
             document.body.classList.toggle('sidebar-collapsed');
         }
     };
-    mapContainer.addEventListener('touchstart', (e) => {
-        if (sidebarEl.classList.contains('open')) {
-            if (isTouchOnUIButton(e.target)) return;
-            e.stopPropagation();
-            sidebarEl.classList.remove('open');
-            justClosedSidebar = true;
-            setTimeout(() => { justClosedSidebar = false; }, 250);
-            modalClosedAt = Date.now();
-            const sb = document.getElementById('statusBar');
-            if (sb) sb.style.display = '';
-        }
-    }, { capture: true, passive: true });
+    mapContainer.addEventListener(
+        'touchstart',
+        (e) => {
+            if (sidebarEl.classList.contains('open')) {
+                if (isTouchOnUIButton(e.target)) return;
+                e.stopPropagation();
+                sidebarEl.classList.remove('open');
+                justClosedSidebar = true;
+                setTimeout(() => {
+                    justClosedSidebar = false;
+                }, 250);
+                modalClosedAt = Date.now();
+                const sb = document.getElementById('statusBar');
+                if (sb) sb.style.display = '';
+            }
+        },
+        { capture: true, passive: true },
+    );
 }
 
 // Игровой стик для плавного движения карты при включённых инструментах
 const joyZone = document.getElementById('joystickZone');
 const joyStick = document.getElementById('joystickStick');
-let joyTouchId = null, joyDX = 0, joyDY = 0, joyAnimId = null;
+let joyTouchId = null,
+    joyDX = 0,
+    joyDY = 0,
+    joyAnimId = null;
 
 function runJoystickLoop() {
-    if (joyTouchId === null) { joyAnimId = null; return; }
+    if (joyTouchId === null) {
+        joyAnimId = null;
+        return;
+    }
     if (Math.abs(joyDX) > 0.08 || Math.abs(joyDY) > 0.08) {
         panX -= joyDX * 11;
         panY -= joyDY * 11;
@@ -1176,26 +1270,34 @@ function runJoystickLoop() {
 }
 
 if (joyZone && joyStick) {
-    joyZone.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (joyTouchId !== null) return;
-        const t = e.changedTouches[0];
-        joyTouchId = t.identifier;
-        updateJoystickPos(t);
-        if (!joyAnimId) joyAnimId = requestAnimationFrame(runJoystickLoop);
-    }, { passive: false });
+    joyZone.addEventListener(
+        'touchstart',
+        (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (joyTouchId !== null) return;
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            updateJoystickPos(t);
+            if (!joyAnimId) joyAnimId = requestAnimationFrame(runJoystickLoop);
+        },
+        { passive: false },
+    );
 
-    joyZone.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        for (let i = 0; i < e.changedTouches.length; i++) {
-            if (e.changedTouches[i].identifier === joyTouchId) {
-                updateJoystickPos(e.changedTouches[i]);
-                break;
+    joyZone.addEventListener(
+        'touchmove',
+        (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    updateJoystickPos(e.changedTouches[i]);
+                    break;
+                }
             }
-        }
-    }, { passive: false });
+        },
+        { passive: false },
+    );
 
     const resetJoy = (e) => {
         for (let i = 0; i < e.changedTouches.length; i++) {
@@ -1239,135 +1341,164 @@ function isAnyOverlayOpen() {
 }
 
 // Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
-let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
-let lastTouchX = 0, lastTouchY = 0, touchMoved = false, wasMultiTouch = false, paintDelayTimer = null, pendingPaintTarget = null;
+let touchStartDist = 0,
+    touchStartScale = 1,
+    isTouchPanning = false,
+    isTouchPainting = false;
+let lastTouchX = 0,
+    lastTouchY = 0,
+    touchMoved = false,
+    wasMultiTouch = false,
+    paintDelayTimer = null,
+    pendingPaintTarget = null;
 
-mapContainer.addEventListener('touchstart', (e) => {
-    if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
-    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
+mapContainer.addEventListener(
+    'touchstart',
+    (e) => {
+        if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
+        const mapTouches = Array.from(e.touches).filter((t) => t.identifier !== joyTouchId);
 
-    if (mapTouches.length === 1) {
-        const t = mapTouches[0];
-        lastTouchX = t.clientX;
-        lastTouchY = t.clientY;
-        touchMoved = false;
-        wasMultiTouch = false;
-
-        if (state.mode === 'view') {
-            isTouchPanning = true;
-        } else if (state.mode === 'fill') {
-            if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
-            if (state.fillAction === 'add' && !state.selectedFaction) {
-                showToast('Выберите фракцию в меню (☰)');
-                if (sidebarEl) {
-                    sidebarEl.classList.add('open');
-                    const sb = document.getElementById('statusBar');
-                    if (sb) sb.style.display = 'none';
-                }
-                return;
-            }
-            pendingPaintTarget = { x: t.clientX, y: t.clientY };
-            clearTimeout(paintDelayTimer);
-            paintDelayTimer = setTimeout(() => {
-                if (!pendingPaintTarget || wasMultiTouch) return;
-                isTouchPainting = true;
-                strokeHistorySaved = false;
-                const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
-                if (el && el.id && el.id.startsWith('svg_')) {
-                    applyProvinceAction(el.id.slice(4), true);
-                }
-                pendingPaintTarget = null;
-            }, 65);
-        }
-    } else if (mapTouches.length >= 2) {
-        wasMultiTouch = true;
-        clearTimeout(paintDelayTimer);
-        pendingPaintTarget = null;
-        isTouchPanning = false;
-        isTouchPainting = false;
-        clearTimeout(dragHoldTimer);
-        if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
-        const dx = mapTouches[0].clientX - mapTouches[1].clientX;
-        const dy = mapTouches[0].clientY - mapTouches[1].clientY;
-        touchStartDist = Math.hypot(dx, dy);
-        touchStartScale = scale;
-    }
-}, { passive: true });
-
-mapContainer.addEventListener('touchmove', (e) => {
-    if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
-    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
-
-    if (mapTouches.length === 1) {
-        const t = mapTouches[0];
-        if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 5) {
-            touchMoved = true;
-            if (!isDragArmed) clearTimeout(dragHoldTimer);
-        }
-
-        if (draggedItem && isDragArmed) {
-            e.preventDefault();
-            if (!dragMoved) {
-                pushHistory();
-                dragMoved = true;
-            }
-            const rect = baseCanvas.getBoundingClientRect();
-            const x = Math.round((t.clientX - rect.left) / scale + dragOffsetX);
-            const y = Math.round((t.clientY - rect.top) / scale + dragOffsetY);
-            draggedItem.obj.xPercent = Math.min(Math.max(0, +(x / baseCanvas.width * 100).toFixed(2)), 100);
-            draggedItem.obj.yPercent = Math.min(Math.max(0, +(y / baseCanvas.height * 100).toFixed(2)), 100);
-            draggedItem.el.dataset.xp = draggedItem.obj.xPercent;
-            draggedItem.el.dataset.yp = draggedItem.obj.yPercent;
-            syncOverlayPositions();
-            return;
-        }
-
-        if (isTouchPanning) {
-            e.preventDefault();
-            panX += t.clientX - lastTouchX;
-            panY += t.clientY - lastTouchY;
+        if (mapTouches.length === 1) {
+            const t = mapTouches[0];
             lastTouchX = t.clientX;
             lastTouchY = t.clientY;
-            updateTransform();
-        } else if (isTouchPainting) {
-            e.preventDefault();
-            const el = document.elementFromPoint(t.clientX, t.clientY);
-            if (el && el.id && el.id.startsWith('svg_')) {
-                applyProvinceAction(el.id.slice(4), false);
+            touchMoved = false;
+            wasMultiTouch = false;
+
+            if (state.mode === 'view') {
+                isTouchPanning = true;
+            } else if (state.mode === 'fill') {
+                if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
+                if (state.fillAction === 'add' && !state.selectedFaction) {
+                    showToast('Выберите фракцию в меню (☰)');
+                    if (sidebarEl) {
+                        sidebarEl.classList.add('open');
+                        const sb = document.getElementById('statusBar');
+                        if (sb) sb.style.display = 'none';
+                    }
+                    return;
+                }
+                pendingPaintTarget = { x: t.clientX, y: t.clientY };
+                clearTimeout(paintDelayTimer);
+                paintDelayTimer = setTimeout(() => {
+                    if (!pendingPaintTarget || wasMultiTouch) return;
+                    isTouchPainting = true;
+                    strokeHistorySaved = false;
+                    const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
+                    if (el && el.id && el.id.startsWith('svg_')) {
+                        applyProvinceAction(el.id.slice(4), true);
+                    }
+                    pendingPaintTarget = null;
+                }, 65);
             }
+        } else if (mapTouches.length >= 2) {
+            wasMultiTouch = true;
+            clearTimeout(paintDelayTimer);
+            pendingPaintTarget = null;
+            isTouchPanning = false;
+            isTouchPainting = false;
+            clearTimeout(dragHoldTimer);
+            if (strokeHistorySaved) {
+                saveState();
+                strokeHistorySaved = false;
+            }
+            const dx = mapTouches[0].clientX - mapTouches[1].clientX;
+            const dy = mapTouches[0].clientY - mapTouches[1].clientY;
+            touchStartDist = Math.hypot(dx, dy);
+            touchStartScale = scale;
         }
-    } else if (mapTouches.length === 2 && touchStartDist > 0) {
-        e.preventDefault();
-        const rect = mapContainer.getBoundingClientRect();
-        const cx = (mapTouches[0].clientX + mapTouches[1].clientX) / 2 - rect.left;
-        const cy = (mapTouches[0].clientY + mapTouches[1].clientY) / 2 - rect.top;
+    },
+    { passive: true },
+);
 
-        const dx = mapTouches[0].clientX - mapTouches[1].clientX;
-        const dy = mapTouches[0].clientY - mapTouches[1].clientY;
-        const dist = Math.hypot(dx, dy);
+mapContainer.addEventListener(
+    'touchmove',
+    (e) => {
+        if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
+        const mapTouches = Array.from(e.touches).filter((t) => t.identifier !== joyTouchId);
 
-        const fitScale = baseCanvas.width
-            ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
-            : 0.35;
-        const maxScale = IS_MOBILE ? 3.8 : 6;
-        const newScale = Math.min(Math.max(fitScale * 0.92, touchStartScale * (dist / touchStartDist)), maxScale);
+        if (mapTouches.length === 1) {
+            const t = mapTouches[0];
+            if (Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY) > 5) {
+                touchMoved = true;
+                if (!isDragArmed) clearTimeout(dragHoldTimer);
+            }
 
-        panX = cx - (cx - panX) * (newScale / scale);
-        panY = cy - (cy - panY) * (newScale / scale);
-        scale = newScale;
-        updateTransform();
-    }
-}, { passive: false });
+            if (draggedItem && isDragArmed) {
+                e.preventDefault();
+                if (!dragMoved) {
+                    pushHistory();
+                    dragMoved = true;
+                }
+                const rect = baseCanvas.getBoundingClientRect();
+                const x = Math.round((t.clientX - rect.left) / scale + dragOffsetX);
+                const y = Math.round((t.clientY - rect.top) / scale + dragOffsetY);
+                draggedItem.obj.xPercent = Math.min(Math.max(0, +((x / baseCanvas.width) * 100).toFixed(2)), 100);
+                draggedItem.obj.yPercent = Math.min(Math.max(0, +((y / baseCanvas.height) * 100).toFixed(2)), 100);
+                draggedItem.el.dataset.xp = draggedItem.obj.xPercent;
+                draggedItem.el.dataset.yp = draggedItem.obj.yPercent;
+                syncOverlayPositions();
+                return;
+            }
+
+            if (isTouchPanning) {
+                e.preventDefault();
+                panX += t.clientX - lastTouchX;
+                panY += t.clientY - lastTouchY;
+                lastTouchX = t.clientX;
+                lastTouchY = t.clientY;
+                updateTransform();
+            } else if (isTouchPainting) {
+                e.preventDefault();
+                const el = document.elementFromPoint(t.clientX, t.clientY);
+                if (el && el.id && el.id.startsWith('svg_')) {
+                    applyProvinceAction(el.id.slice(4), false);
+                }
+            }
+        } else if (mapTouches.length === 2 && touchStartDist > 0) {
+            e.preventDefault();
+            const rect = mapContainer.getBoundingClientRect();
+            const cx = (mapTouches[0].clientX + mapTouches[1].clientX) / 2 - rect.left;
+            const cy = (mapTouches[0].clientY + mapTouches[1].clientY) / 2 - rect.top;
+
+            const dx = mapTouches[0].clientX - mapTouches[1].clientX;
+            const dy = mapTouches[0].clientY - mapTouches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+
+            const fitScale = baseCanvas.width
+                ? Math.min(mapContainer.clientWidth / baseCanvas.width, mapContainer.clientHeight / baseCanvas.height)
+                : 0.35;
+            const maxScale = IS_MOBILE ? 3.8 : 6;
+            const newScale = Math.min(Math.max(fitScale * 0.92, touchStartScale * (dist / touchStartDist)), maxScale);
+
+            panX = cx - (cx - panX) * (newScale / scale);
+            panY = cy - (cy - panY) * (newScale / scale);
+            scale = newScale;
+            updateTransform();
+        }
+    },
+    { passive: false },
+);
 
 mapContainer.addEventListener('touchend', (e) => {
     clearTimeout(paintDelayTimer);
-    const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
-    if (pendingPaintTarget && mapTouches.length === 0 && !touchMoved && !wasMultiTouch && state.mode === 'fill' && !isTouchOnUIButton(e.target)) {
+    const mapTouches = Array.from(e.touches).filter((t) => t.identifier !== joyTouchId);
+    if (
+        pendingPaintTarget &&
+        mapTouches.length === 0 &&
+        !touchMoved &&
+        !wasMultiTouch &&
+        state.mode === 'fill' &&
+        !isTouchOnUIButton(e.target)
+    ) {
         strokeHistorySaved = false;
         const el = document.elementFromPoint(pendingPaintTarget.x, pendingPaintTarget.y);
         if (el && el.id && el.id.startsWith('svg_')) {
             applyProvinceAction(el.id.slice(4), true);
-            if (strokeHistorySaved) { saveState(); strokeHistorySaved = false; }
+            if (strokeHistorySaved) {
+                saveState();
+                strokeHistorySaved = false;
+            }
         }
     }
     pendingPaintTarget = null;
@@ -1378,15 +1509,23 @@ mapContainer.addEventListener('touchend', (e) => {
         touchStartDist = 0;
         return;
     }
-    if (!wasMultiTouch && !touchMoved && mapTouches.length === 0 && !isTouchPainting && !draggedItem && !isModalCooldown() && !isTouchOnUIButton(e.target)) {
+    if (
+        !wasMultiTouch &&
+        !touchMoved &&
+        mapTouches.length === 0 &&
+        !isTouchPainting &&
+        !draggedItem &&
+        !isModalCooldown() &&
+        !isTouchOnUIButton(e.target)
+    ) {
         const t = e.changedTouches[0];
         if (t && t.identifier !== joyTouchId && (state.mode === 'pin' || state.mode === 'label')) {
             const rect = baseCanvas.getBoundingClientRect();
             const x = Math.round((t.clientX - rect.left) / scale);
             const y = Math.round((t.clientY - rect.top) / scale);
             if (x < 0 || y < 0 || x > baseCanvas.width || y > baseCanvas.height) return;
-            const xp = +(x / baseCanvas.width * 100).toFixed(2);
-            const yp = +(y / baseCanvas.height * 100).toFixed(2);
+            const xp = +((x / baseCanvas.width) * 100).toFixed(2);
+            const yp = +((y / baseCanvas.height) * 100).toFixed(2);
             setTimeout(() => {
                 if (wasMultiTouch || isModalCooldown() || justClosedSidebar) return;
                 if (state.mode === 'pin') openNewPinModal(xp, yp);
@@ -1405,7 +1544,9 @@ mapContainer.addEventListener('touchend', (e) => {
         hideToast();
         if (dragMoved) {
             saveState();
-            showToast(draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена');
+            showToast(
+                draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена',
+            );
         }
         draggedItem = null;
         isDragArmed = false;

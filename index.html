@@ -1,252 +1,418 @@
-<!DOCTYPE html>
+<!doctype html>
 <!--
   Проект: Летопись Старого Света (WHFB Chronicles)
   Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
   Все права на интерфейс, компиляцию карты и код принадлежат автору.
 -->
 <html lang="ru" data-author="AxelXander">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Интерактивная карта мира Warhammer Fantasy Battles: хронология эпох, контроль территорий фракциями и трекер прочитанных книг.">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Хроники WHFB">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <title>Хроники WHFB</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap" media="print" onload="this.media='all'">
-    <link rel="icon" type="image/png" href="logo_hammer.png">
-    <link rel="preload" as="image" href="borders_baked_mob.webp" media="(max-width: 900px)" fetchpriority="high">
-    <link rel="preload" as="image" href="map_base_mob.webp" media="(max-width: 900px)">
-    <link rel="preload" as="image" href="borders_baked_2x.webp" media="(min-width: 901px)" fetchpriority="high">
-    <link rel="preload" as="image" href="map_base_hq.webp" media="(min-width: 901px)">
-    <link rel="stylesheet" href="style.css?v=3.8">
-    <meta name="color-scheme" content="dark">
-    <meta name="darkreader-lock">
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta
+            name="description"
+            content="Интерактивная карта мира Warhammer Fantasy Battles: хронология эпох, контроль территорий фракциями и трекер прочитанных книг."
+        />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Хроники WHFB" />
+        <link rel="manifest" href="manifest.json" />
+        <link rel="apple-touch-icon" href="icon-192.png" />
+        <title>Хроники WHFB</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap"
+            media="print"
+            onload="this.media = 'all'"
+        />
+        <link rel="icon" type="image/png" href="logo_hammer.png" />
+        <link rel="preload" as="image" href="borders_baked_mob.webp" media="(max-width: 900px)" fetchpriority="high" />
+        <link rel="preload" as="image" href="map_base_mob.webp" media="(max-width: 900px)" />
+        <link rel="preload" as="image" href="borders_baked_2x.webp" media="(min-width: 901px)" fetchpriority="high" />
+        <link rel="preload" as="image" href="map_base_hq.webp" media="(min-width: 901px)" />
+        <link rel="stylesheet" href="style.css?v=3.8" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="darkreader-lock" />
+    </head>
+    <body>
+        <button id="mobileMenuToggle" class="mobile-menu-btn" title="Свернуть / развернуть меню">☰</button>
 
-<button id="mobileMenuToggle" class="mobile-menu-btn" title="Свернуть / развернуть меню">☰</button>
+        <div class="sidebar">
+            <div class="header">
+                <img src="logo_hammer.png" class="header-logo" alt="" />
+                <h1>Летопись Старого Света</h1>
+            </div>
+            <div class="controls-scroll">
+                <div>
+                    <div class="section-title">
+                        <span>1. Активная эпоха</span>
+                        <div style="display: flex; gap: 3px">
+                            <button class="btn btn-sm" onclick="openEraModal(false)" title="Добавить эпоху">
+                                <span class="era-plus">+</span>
+                            </button>
+                            <button
+                                class="btn btn-sm"
+                                id="btnEditEra"
+                                onclick="openEraModal(true)"
+                                title="Переименовать эпоху"
+                            >
+                                <span class="flip-pen">✎</span>
+                            </button>
+                            <button
+                                class="btn btn-sm btn-danger"
+                                id="btnDelEra"
+                                onclick="confirmDeleteEra()"
+                                title="Удалить эпоху"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                    <div class="era-controls">
+                        <select id="activeEraSelect" aria-label="Активная эпоха" onchange="switchEra()"></select>
+                    </div>
+                </div>
 
-<div class="sidebar">
-    <div class="header">
-        <img src="logo_hammer.png" class="header-logo" alt="">
-        <h1>Летопись Старого Света</h1>
-    </div>
-    <div class="controls-scroll">
-        <div>
-            <div class="section-title">
-                <span>1. Активная эпоха</span>
-                <div style="display:flex; gap:3px;">
-                    <button class="btn btn-sm" onclick="openEraModal(false)" title="Добавить эпоху"><span class="era-plus">+</span></button>
-                    <button class="btn btn-sm" id="btnEditEra" onclick="openEraModal(true)" title="Переименовать эпоху"><span class="flip-pen">✎</span></button>
-                    <button class="btn btn-sm btn-danger" id="btnDelEra" onclick="confirmDeleteEra()" title="Удалить эпоху">✕</button>
+                <div>
+                    <div class="section-title">
+                        <span>2. Инструменты (1–4)</span>
+                        <div style="display: flex; gap: 3px">
+                            <button class="btn btn-sm" onclick="undo()" title="Отменить (Ctrl + Z)">↩</button>
+                            <button class="btn btn-sm" onclick="redo()" title="Вернуть (Ctrl + Shift + Z)">↪</button>
+                        </div>
+                    </div>
+                    <div class="mode-buttons">
+                        <button class="btn active" id="modeView" onclick="setMode('view')" title="Клавиша 1">
+                            🖐 Обзор
+                        </button>
+                        <button class="btn" id="modePin" onclick="setMode('pin')" title="Клавиша 2">🚩 Флажок</button>
+                        <button class="btn" id="modeFill" onclick="setMode('fill')" title="Клавиша 3">
+                            🎨 Заливка
+                        </button>
+                        <button class="btn" id="modeLabel" onclick="setMode('label')" title="Клавиша 4">
+                            📝 Подпись
+                        </button>
+                    </div>
+                    <div class="tool-box" id="fillBox">
+                        <div style="display: flex; gap: 6px">
+                            <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')">
+                                <span class="tool-sym">+</span>Добавить
+                            </button>
+                            <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')">
+                                <span class="tool-sym">−</span>Убрать
+                            </button>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px">
+                            Кликните или проведите с зажатой ЛКМ по регионам
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-title">
+                        <span>3. Фракции</span>
+                        <button class="btn btn-sm" onclick="openFactionModal()">+ Новая</button>
+                    </div>
+                    <div class="search-wrap">
+                        <input
+                            type="text"
+                            id="factionSearch"
+                            placeholder="Поиск фракции..."
+                            oninput="onSearchInput('factionSearch', 'clearFacSearch', renderFactions)"
+                        />
+                        <span
+                            class="search-clear"
+                            id="clearFacSearch"
+                            onclick="clearSearch('factionSearch', 'clearFacSearch', renderFactions)"
+                            >×</span
+                        >
+                    </div>
+                    <div class="scroll-box" id="factionList"></div>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="dimOthers" onchange="renderVectorProvinces()" />
+                        Приглушать другие фракции
+                    </label>
+                </div>
+
+                <div>
+                    <div class="section-title"><span>4. Флажки и хроника</span></div>
+                    <div class="stats-bar" id="readingStats">
+                        <div class="stat-col">
+                            <span class="stat-lbl"><i class="stat-ico">✅</i>Прочитано</span><b id="statRead">0</b>
+                        </div>
+                        <div class="stat-col">
+                            <span class="stat-lbl"><i class="stat-ico">📖</i>Читаю</span><b id="statReading">0</b>
+                        </div>
+                        <div class="stat-col">
+                            <span class="stat-lbl"><i class="stat-ico">⏳</i>В планах</span><b id="statPlan">0</b>
+                        </div>
+                    </div>
+                    <div class="search-wrap">
+                        <input
+                            type="text"
+                            id="pinSearch"
+                            placeholder="Поиск по книге или персонажу..."
+                            oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)"
+                        />
+                        <span
+                            class="search-clear"
+                            id="clearPinSearch"
+                            onclick="clearSearch('pinSearch', 'clearPinSearch', renderPinsList)"
+                            >×</span
+                        >
+                    </div>
+                    <select id="filterStatus" aria-label="Фильтр по статусу чтения" onchange="renderPins()">
+                        <option value="all">Все статусы чтения</option>
+                        <option value="Прочитано">✅ Прочитано</option>
+                        <option value="Читаю">📖 Читаю</option>
+                        <option value="В планах">⏳ В планах</option>
+                    </select>
+                    <div class="scroll-box" id="pinsSideList" style="max-height: 130px"></div>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="toggleLabels" checked onchange="renderLabels()" />
+                        Показывать названия регионов
+                    </label>
+                </div>
+
+                <div>
+                    <div class="section-title"><span>5. Данные и карта</span></div>
+                    <div style="display: flex; flex-direction: column; gap: 6px">
+                        <button
+                            class="btn"
+                            id="btnAutoFile"
+                            onclick="document.getElementById('inpAutoJson').click()"
+                            title="Загрузить сохранённый файл настроек из другой папки"
+                        >
+                            📥 Загрузить файл настроек
+                        </button>
+                        <button class="btn" onclick="exportData()">💾 Скачать файл настроек (бэкап)</button>
+                        <button class="btn btn-danger" id="btnClearPaint" onclick="confirmClearEraPaint()">
+                            🧹 Сброс заливки эпохи
+                        </button>
+                        <input
+                            type="file"
+                            id="inpAutoJson"
+                            accept=".json"
+                            style="display: none"
+                            onchange="importData(event)"
+                        />
+                    </div>
+                </div>
+                <div class="author-footer">
+                    Летопись Старого Света •
+                    <a href="https://github.com/AxelXander/WHFB-chronicles" target="_blank" rel="noopener"
+                        >by AxelXander</a
+                    >
                 </div>
             </div>
-            <div class="era-controls"><select id="activeEraSelect" aria-label="Активная эпоха" onchange="switchEra()"></select></div>
         </div>
+        <main class="map-container" id="mapContainer">
+            <div id="mapWrapper">
+                <canvas id="baseCanvas"></canvas>
+                <svg id="provincesLayer"></svg>
+                <img id="bordersOverlay" alt="" fetchpriority="high" />
+                <svg id="selectedProvinceLayer"></svg>
+            </div>
+            <div id="labelsLayer"></div>
+            <div id="pinsLayer"></div>
+            <div class="undo-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
+                <button
+                    onclick="
+                        event.stopPropagation();
+                        modalClosedAt = Date.now();
+                        undo();
+                    "
+                    title="Отменить"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M9 14L4 9l5-5" />
+                        <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                    </svg>
+                </button>
+                <button
+                    onclick="
+                        event.stopPropagation();
+                        modalClosedAt = Date.now();
+                        redo();
+                    "
+                    title="Вернуть"
+                >
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M15 14l5-5-5-5" />
+                        <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="joystick-zone" id="joystickZone" title="Джойстик перемещения карты">
+                <div class="joystick-stick" id="joystickStick"></div>
+            </div>
+            <div class="zoom-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
+                <button
+                    onclick="
+                        event.stopPropagation();
+                        zoomByFactor(1.25);
+                    "
+                    title="Приблизить"
+                >
+                    +
+                </button>
+                <button
+                    onclick="
+                        event.stopPropagation();
+                        zoomByFactor(0.8);
+                    "
+                    title="Отдалить"
+                >
+                    −
+                </button>
+            </div>
+            <div class="status-bar" id="statusBar">ПКМ или колесо — двигать карту, клавиши 1–4 — инструменты</div>
+        </main>
 
-        <div>
-            <div class="section-title">
-                <span>2. Инструменты (1–4)</span>
-                <div style="display:flex; gap:3px;">
-                    <button class="btn btn-sm" onclick="undo()" title="Отменить (Ctrl + Z)">↩</button>
-                    <button class="btn btn-sm" onclick="redo()" title="Вернуть (Ctrl + Shift + Z)">↪</button>
+        <div class="toast" id="toastBox"></div>
+
+        <!-- Модалка: Флажок -->
+        <div class="modal-overlay" id="pinModal">
+            <div class="modal">
+                <h2 id="modalTitle">Событие / Персонаж</h2>
+                <div class="form-group"><label>Имя персонажа или события</label><input type="text" id="pinName" /></div>
+                <div class="form-group">
+                    <label>Фракция</label
+                    ><select id="pinFaction"></select>
+                </div>
+                <div class="form-group"><label>Книга и цикл</label><input type="text" id="pinBook" /></div>
+                <div class="form-group">
+                    <label>Эпохи</label>
+                    <div class="eras-checklist" id="pinErasList"></div>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="pinStatus">
+                        <option value="Прочитано">✅ Прочитано</option>
+                        <option value="Читаю">📖 Читаю</option>
+                        <option value="В планах">⏳ В планах</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Заметки</label><textarea id="pinNotes" rows="3"></textarea></div>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" id="deletePinBtn" onclick="deleteCurrentPin()" style="width: auto">
+                        Удалить
+                    </button>
+                    <div style="display: flex; gap: 8px; margin-left: auto">
+                        <button class="btn" onclick="closeModal('pinModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" onclick="savePin()" style="width: auto">Сохранить</button>
+                    </div>
                 </div>
             </div>
-            <div class="mode-buttons">
-                <button class="btn active" id="modeView" onclick="setMode('view')" title="Клавиша 1">🖐 Обзор</button>
-                <button class="btn" id="modePin" onclick="setMode('pin')" title="Клавиша 2">🚩 Флажок</button>
-                <button class="btn" id="modeFill" onclick="setMode('fill')" title="Клавиша 3">🎨 Заливка</button>
-                <button class="btn" id="modeLabel" onclick="setMode('label')" title="Клавиша 4">📝 Подпись</button>
-            </div>
-            <div class="tool-box" id="fillBox">
-                <div style="display:flex; gap:6px;">
-                    <button class="btn active" id="fillActionAdd" onclick="setFillAction('add')"><span class="tool-sym">+</span>Добавить</button>
-                    <button class="btn" id="fillActionRemove" onclick="setFillAction('remove')"><span class="tool-sym">−</span>Убрать</button>
+        </div>
+
+        <!-- Модалка: Фракция -->
+        <div class="modal-overlay" id="factionModal">
+            <div class="modal" style="width: 360px">
+                <h2 id="factionModalTitle">Фракция</h2>
+                <div class="form-group"><label>Название фракции</label><input type="text" id="facNameInput" /></div>
+                <div class="form-group">
+                    <label>Цвет на карте</label
+                    ><input type="color" id="facColorInput" class="color-picker-rect" value="#d97706" />
                 </div>
-                <div style="font-size:11px; color:var(--text-muted); margin-top:5px;">Кликните или проведите с зажатой ЛКМ по регионам</div>
+                <div class="modal-actions">
+                    <button
+                        class="btn btn-danger"
+                        id="deleteFactionBtn"
+                        onclick="deleteCurrentFaction()"
+                        style="width: auto"
+                    >
+                        Удалить
+                    </button>
+                    <div style="display: flex; gap: 8px; margin-left: auto">
+                        <button class="btn" onclick="closeModal('factionModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" onclick="saveFaction()" style="width: auto">Сохранить</button>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div>
-            <div class="section-title">
-                <span>3. Фракции</span>
-                <button class="btn btn-sm" onclick="openFactionModal()">+ Новая</button>
-            </div>
-            <div class="search-wrap">
-                <input type="text" id="factionSearch" placeholder="Поиск фракции..." oninput="onSearchInput('factionSearch', 'clearFacSearch', renderFactions)">
-                <span class="search-clear" id="clearFacSearch" onclick="clearSearch('factionSearch', 'clearFacSearch', renderFactions)">×</span>
-            </div>
-            <div class="scroll-box" id="factionList"></div>
-            <label class="checkbox-row">
-                <input type="checkbox" id="dimOthers" onchange="renderVectorProvinces();">
-                Приглушать другие фракции
-            </label>
-        </div>
-
-        <div>
-            <div class="section-title"><span>4. Флажки и хроника</span></div>
-            <div class="stats-bar" id="readingStats">
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">✅</i>Прочитано</span><b id="statRead">0</b></div>
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">📖</i>Читаю</span><b id="statReading">0</b></div>
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">⏳</i>В планах</span><b id="statPlan">0</b></div>
-            </div>
-            <div class="search-wrap">
-                <input type="text" id="pinSearch" placeholder="Поиск по книге или персонажу..." oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)">
-                <span class="search-clear" id="clearPinSearch" onclick="clearSearch('pinSearch', 'clearPinSearch', renderPinsList)">×</span>
-            </div>
-            <select id="filterStatus" aria-label="Фильтр по статусу чтения" onchange="renderPins()">
-                <option value="all">Все статусы чтения</option>
-                <option value="Прочитано">✅ Прочитано</option>
-                <option value="Читаю">📖 Читаю</option>
-                <option value="В планах">⏳ В планах</option>
-            </select>
-            <div class="scroll-box" id="pinsSideList" style="max-height:130px;"></div>
-            <label class="checkbox-row">
-                <input type="checkbox" id="toggleLabels" checked onchange="renderLabels()">
-                Показывать названия регионов
-            </label>
-        </div>
-
-        <div>
-            <div class="section-title"><span>5. Данные и карта</span></div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-                <button class="btn" id="btnAutoFile" onclick="document.getElementById('inpAutoJson').click()" title="Загрузить сохранённый файл настроек из другой папки">📥 Загрузить файл настроек</button>
-                <button class="btn" onclick="exportData()">💾 Скачать файл настроек (бэкап)</button>
-                <button class="btn btn-danger" id="btnClearPaint" onclick="confirmClearEraPaint()">🧹 Сброс заливки эпохи</button>
-                <input type="file" id="inpAutoJson" accept=".json" style="display:none" onchange="importData(event)">
+        <!-- Модалка: Эпоха -->
+        <div class="modal-overlay" id="eraModal">
+            <div class="modal" style="width: 360px">
+                <h2 id="eraModalTitle">Эпоха</h2>
+                <div class="form-group"><label>Название эпохи</label><input type="text" id="eraNameInput" /></div>
+                <div class="modal-actions">
+                    <div style="display: flex; gap: 8px; margin-left: auto">
+                        <button class="btn" onclick="closeModal('eraModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" onclick="saveEra()" style="width: auto">Сохранить</button>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="author-footer">Летопись Старого Света • <a href="https://github.com/AxelXander/WHFB-chronicles" target="_blank" rel="noopener">by AxelXander</a></div>
-    </div>
-</div>
-<main class="map-container" id="mapContainer">
-    <div id="mapWrapper">
-        <canvas id="baseCanvas"></canvas>
-        <svg id="provincesLayer"></svg>
-        <img id="bordersOverlay" alt="" fetchpriority="high">
-        <svg id="selectedProvinceLayer"></svg>
-    </div>
-    <div id="labelsLayer"></div>
-    <div id="pinsLayer"></div>
-    <div class="undo-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
-        <button onclick="event.stopPropagation(); modalClosedAt = Date.now(); undo()" title="Отменить">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-        </button>
-        <button onclick="event.stopPropagation(); modalClosedAt = Date.now(); redo()" title="Вернуть">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
-        </button>
-    </div>
-    <div class="joystick-zone" id="joystickZone" title="Джойстик перемещения карты">
-        <div class="joystick-stick" id="joystickStick"></div>
-    </div>
-    <div class="zoom-fab" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
-        <button onclick="event.stopPropagation(); zoomByFactor(1.25)" title="Приблизить">+</button>
-        <button onclick="event.stopPropagation(); zoomByFactor(0.8)" title="Отдалить">−</button>
-    </div>
-    <div class="status-bar" id="statusBar">ПКМ или колесо — двигать карту, клавиши 1–4 — инструменты</div>
-</main>
 
-<div class="toast" id="toastBox"></div>
-
-<!-- Модалка: Флажок -->
-<div class="modal-overlay" id="pinModal">
-    <div class="modal">
-        <h2 id="modalTitle">Событие / Персонаж</h2>
-        <div class="form-group"><label>Имя персонажа или события</label><input type="text" id="pinName"></div>
-        <div class="form-group"><label>Фракция</label><select id="pinFaction"></select></div>
-        <div class="form-group"><label>Книга и цикл</label><input type="text" id="pinBook"></div>
-        <div class="form-group"><label>Эпохи</label><div class="eras-checklist" id="pinErasList"></div></div>
-        <div class="form-group"><label>Статус</label>
-            <select id="pinStatus">
-                <option value="Прочитано">✅ Прочитано</option>
-                <option value="Читаю">📖 Читаю</option>
-                <option value="В планах">⏳ В планах</option>
-            </select>
-        </div>
-        <div class="form-group"><label>Заметки</label><textarea id="pinNotes" rows="3"></textarea></div>
-        <div class="modal-actions">
-            <button class="btn btn-danger" id="deletePinBtn" onclick="deleteCurrentPin()" style="width:auto;">Удалить</button>
-            <div style="display:flex; gap:8px; margin-left:auto;">
-                <button class="btn" onclick="closeModal('pinModal')" style="width:auto;">Отмена</button>
-                <button class="btn active" onclick="savePin()" style="width:auto;">Сохранить</button>
+        <!-- Модалка: Подпись региона -->
+        <div class="modal-overlay" id="labelModal">
+            <div class="modal" style="width: 360px">
+                <h2 id="labelModalTitle">Название региона</h2>
+                <div class="form-group"><label>Текст на карте</label><input type="text" id="labelTextInput" /></div>
+                <div class="form-group">
+                    <label>Размер шрифта (px)</label
+                    ><input type="number" id="labelSizeInput" min="8" max="48" value="14" />
+                </div>
+                <div class="modal-actions">
+                    <button
+                        class="btn btn-danger"
+                        id="deleteLabelBtn"
+                        onclick="deleteCurrentLabel()"
+                        style="width: auto"
+                    >
+                        Удалить
+                    </button>
+                    <div style="display: flex; gap: 8px; margin-left: auto">
+                        <button class="btn" onclick="closeModal('labelModal')" style="width: auto">Отмена</button>
+                        <button class="btn active" onclick="saveLabel()" style="width: auto">Сохранить</button>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Модалка: Фракция -->
-<div class="modal-overlay" id="factionModal">
-    <div class="modal" style="width:360px;">
-        <h2 id="factionModalTitle">Фракция</h2>
-        <div class="form-group"><label>Название фракции</label><input type="text" id="facNameInput"></div>
-        <div class="form-group"><label>Цвет на карте</label><input type="color" id="facColorInput" class="color-picker-rect" value="#d97706"></div>
-        <div class="modal-actions">
-            <button class="btn btn-danger" id="deleteFactionBtn" onclick="deleteCurrentFaction()" style="width:auto;">Удалить</button>
-            <div style="display:flex; gap:8px; margin-left:auto;">
-                <button class="btn" onclick="closeModal('factionModal')" style="width:auto;">Отмена</button>
-                <button class="btn active" onclick="saveFaction()" style="width:auto;">Сохранить</button>
+        <!-- Модалка: Подтверждение -->
+        <div class="modal-overlay" id="confirmModal">
+            <div class="modal" style="width: 360px">
+                <h2>Подтверждение</h2>
+                <p id="confirmText" style="font-size: 13px; margin-bottom: 14px; line-height: 1.4"></p>
+                <div class="modal-actions">
+                    <div style="display: flex; gap: 8px; margin-left: auto">
+                        <button class="btn" onclick="closeModal('confirmModal')" style="width: auto">Отмена</button>
+                        <button class="btn btn-danger active" id="confirmOkBtn" style="width: auto">Подтвердить</button>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Модалка: Эпоха -->
-<div class="modal-overlay" id="eraModal">
-    <div class="modal" style="width:360px;">
-        <h2 id="eraModalTitle">Эпоха</h2>
-        <div class="form-group"><label>Название эпохи</label><input type="text" id="eraNameInput"></div>
-        <div class="modal-actions">
-            <div style="display:flex; gap:8px; margin-left:auto;">
-                <button class="btn" onclick="closeModal('eraModal')" style="width:auto;">Отмена</button>
-                <button class="btn active" onclick="saveEra()" style="width:auto;">Сохранить</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Модалка: Подпись региона -->
-<div class="modal-overlay" id="labelModal">
-    <div class="modal" style="width:360px;">
-        <h2 id="labelModalTitle">Название региона</h2>
-        <div class="form-group"><label>Текст на карте</label><input type="text" id="labelTextInput"></div>
-        <div class="form-group"><label>Размер шрифта (px)</label><input type="number" id="labelSizeInput" min="8" max="48" value="14"></div>
-        <div class="modal-actions">
-            <button class="btn btn-danger" id="deleteLabelBtn" onclick="deleteCurrentLabel()" style="width:auto;">Удалить</button>
-            <div style="display:flex; gap:8px; margin-left:auto;">
-                <button class="btn" onclick="closeModal('labelModal')" style="width:auto;">Отмена</button>
-                <button class="btn active" onclick="saveLabel()" style="width:auto;">Сохранить</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Модалка: Подтверждение -->
-<div class="modal-overlay" id="confirmModal">
-    <div class="modal" style="width:360px;">
-        <h2>Подтверждение</h2>
-        <p id="confirmText" style="font-size:13px; margin-bottom:14px; line-height:1.4;"></p>
-        <div class="modal-actions">
-            <div style="display:flex; gap:8px; margin-left:auto;">
-                <button class="btn" onclick="closeModal('confirmModal')" style="width:auto;">Отмена</button>
-                <button class="btn btn-danger active" id="confirmOkBtn" style="width:auto;">Подтвердить</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script defer src="provinces.js?v=3.8"></script>
-<script defer src="data.js?v=1.0"></script>
-<script defer src="tools.js?v=1.0"></script>
-<script defer src="app.js?v=3.7"></script>
-<script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-</script>
-</body>
+        <script defer src="provinces.js?v=3.8"></script>
+        <script defer src="data.js?v=1.0"></script>
+        <script defer src="tools.js?v=1.0"></script>
+        <script defer src="app.js?v=3.7"></script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        </script>
+    </body>
 </html>

@@ -1,3 +1,8 @@
+/* ==========================================================================
+ * Проект: Летопись Старого Света (WHFB Chronicles)
+ * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+ * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * ========================================================================== */
 const baseCanvas = document.getElementById('baseCanvas');
 const baseCtx = baseCanvas.getContext('2d');
 
@@ -5,7 +10,7 @@ function getSnapshot() {
     return {
         pins: JSON.parse(JSON.stringify(state.pins)),
         labels: JSON.parse(JSON.stringify(state.labels)),
-        eraProvinces: JSON.parse(JSON.stringify(state.eraProvinces || {}))
+        eraProvinces: JSON.parse(JSON.stringify(state.eraProvinces || {})),
     };
 }
 
