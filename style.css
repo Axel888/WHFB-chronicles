@@ -220,8 +220,8 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
 .pin.highlight { transform: translate(-50%, -100%) scale(1.25); z-index: 9; }
 .pin.dimmed { opacity: 0.35; filter: grayscale(70%); }
 .pin-badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px 3px 7px; border-radius: 12px; font-size: 11px; font-weight: bold;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 9px 3px 5px; border-radius: 12px; font-size: 11px; font-weight: bold;
     color: #fff; border: 1.5px solid #fff; white-space: nowrap; text-shadow: 1px 1px 2px #000;
 }
 .pin-tail {
