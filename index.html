@@ -7,7 +7,8 @@
 <html lang="ru" data-author="AxelXander">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Интерактивная карта мира Warhammer Fantasy Battles: хронология эпох, контроль территорий фракциями и трекер прочитанных книг.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Хроники WHFB">
@@ -16,9 +17,9 @@
     <title>Хроники WHFB</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Yeseva+One&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/png" href="logo_hammer.png">
-    <link rel="stylesheet" href="style.css?v=3.6">
+    <link rel="stylesheet" href="style.css?v=3.7">
     <meta name="color-scheme" content="dark">
     <meta name="darkreader-lock">
 </head>
@@ -41,7 +42,7 @@
                     <button class="btn btn-sm btn-danger" id="btnDelEra" onclick="confirmDeleteEra()" title="Удалить эпоху">✕</button>
                 </div>
             </div>
-            <div class="era-controls"><select id="activeEraSelect" onchange="switchEra()"></select></div>
+            <div class="era-controls"><select id="activeEraSelect" aria-label="Активная эпоха" onchange="switchEra()"></select></div>
         </div>
 
         <div>
@@ -86,18 +87,18 @@
         <div>
             <div class="section-title"><span>4. Флажки и хроника</span></div>
             <div class="stats-bar" id="readingStats">
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">✅</i>Прочитано</span><b id="statRead">0</b></div>
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">📖</i>Читаю</span><b id="statReading">0</b></div>
-                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">⏳</i>В планах</span><b id="statPlan">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">✅ </i>Прочитано</span><b id="statRead">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">📖 </i>Читаю</span><b id="statReading">0</b></div>
+                <div class="stat-col"><span class="stat-lbl"><i class="stat-ico">⏳ </i>В планах</span><b id="statPlan">0</b></div>
             </div>
             <div class="search-wrap">
                 <input type="text" id="pinSearch" placeholder="Поиск по книге или персонажу..." oninput="onSearchInput('pinSearch', 'clearPinSearch', renderPinsList)">
                 <span class="search-clear" id="clearPinSearch" onclick="clearSearch('pinSearch', 'clearPinSearch', renderPinsList)">×</span>
             </div>
-            <select id="filterStatus" onchange="renderPins()">
+            <select id="filterStatus" aria-label="Фильтр по статусу чтения" onchange="renderPins()">
                 <option value="all">Все статусы чтения</option>
                 <option value="Прочитано">✅ Прочитано</option>
-                <option value="Читаю">📖 Читаю сейчас</option>
+                <option value="Читаю">📖 Читаю</option>
                 <option value="В планах">⏳ В планах</option>
             </select>
             <div class="scroll-box" id="pinsSideList" style="max-height:130px;"></div>
@@ -119,11 +120,11 @@
         <div class="author-footer">Летопись Старого Света • <a href="https://github.com/AxelXander/WHFB-chronicles" target="_blank" rel="noopener">by AxelXander</a></div>
     </div>
 </div>
-<div class="map-container" id="mapContainer">
+<main class="map-container" id="mapContainer">
     <div id="mapWrapper">
         <canvas id="baseCanvas"></canvas>
         <svg id="provincesLayer"></svg>
-        <img id="bordersOverlay" src="borders_baked_2x.webp" alt="">
+        <img id="bordersOverlay" alt="" fetchpriority="high">
         <svg id="selectedProvinceLayer"></svg>
     </div>
     <div id="labelsLayer"></div>
@@ -144,7 +145,7 @@
         <button onclick="event.stopPropagation(); zoomByFactor(0.8)" title="Отдалить">−</button>
     </div>
     <div class="status-bar" id="statusBar">ПКМ или колесо — двигать карту, клавиши 1–4 — инструменты</div>
-</div>
+</main>
 
 <div class="toast" id="toastBox"></div>
 
@@ -159,7 +160,7 @@
         <div class="form-group"><label>Статус</label>
             <select id="pinStatus">
                 <option value="Прочитано">✅ Прочитано</option>
-                <option value="Читаю">📖 Читаю сейчас</option>
+                <option value="Читаю">📖 Читаю</option>
                 <option value="В планах">⏳ В планах</option>
             </select>
         </div>
@@ -234,10 +235,10 @@
     </div>
 </div>
 
-<script src="provinces.js?v=3.7"></script>
-<script src="data.js?v=1.0"></script>
-<script src="tools.js?v=1.0"></script>
-<script src="app.js?v=3.6"></script>
+<script defer src="provinces.js?v=3.7"></script>
+<script defer src="data.js?v=1.0"></script>
+<script defer src="tools.js?v=1.0"></script>
+<script defer src="app.js?v=3.7"></script>
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

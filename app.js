@@ -60,15 +60,18 @@ async function init() {
     renderPins();
     renderLabels();
 
+    const bordersEl = document.getElementById('bordersOverlay');
+    if (bordersEl) {
+        bordersEl.src = IS_MOBILE ? 'borders_baked_mob.webp' : 'borders_baked_2x.webp';
+    }
+
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = 'Стик — двигать карту, удержание — перенос метки';
+        document.getElementById('statusBar').textContent = '1 палец — двигать карту, 2 пальца — масштаб';
         const fillHint = document.querySelector('#fillBox div:last-child');
         if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
         document.querySelectorAll('.section-title span').forEach(sp => {
             sp.textContent = sp.textContent.replace(' (1–4)', '').replace(' (ПКМ — ред.)', '');
         });
-        const bordersEl = document.getElementById('bordersOverlay');
-        if (bordersEl) bordersEl.src = 'borders_baked_mob.webp';
     }
 
     const img = new Image();
@@ -180,6 +183,10 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
             modalClosedAt = Date.now();
             closeModal(overlay.id);
         }
+    }, { passive: false });
+    overlay.addEventListener('touchmove', (e) => {
+        if (e.target === overlay) e.preventDefault();
+        e.stopPropagation();
     }, { passive: false });
 });
 
@@ -489,6 +496,11 @@ function setMode(newMode) {
     document.getElementById('mode' + newMode.charAt(0).toUpperCase() + newMode.slice(1)).classList.add('active');
     mapContainer.className = 'map-container mode-' + newMode;
     document.body.classList.toggle('tool-active', newMode !== 'view');
+    if (IS_MOBILE) {
+        document.getElementById('statusBar').textContent = (newMode === 'view')
+            ? '1 палец — двигать карту, 2 пальца — масштаб'
+            : 'Стик — двигать карту, удержание — перенос метки';
+    }
     document.getElementById('fillBox').style.display = (newMode === 'fill') ? 'block' : 'none';
     renderLabels();
 }
@@ -1208,12 +1220,21 @@ function updateJoystickPos(touch) {
     joyDY = dy / maxR;
 }
 
+function isAnyOverlayOpen() {
+    if (sidebarEl && sidebarEl.classList.contains('open')) return true;
+    const modals = document.querySelectorAll('.modal-overlay');
+    for (let i = 0; i < modals.length; i++) {
+        if (modals[i].style.display === 'flex') return true;
+    }
+    return false;
+}
+
 // Сенсорное управление: 1 палец (обзор / заливка протягиванием / тап), 2 пальца (щипок)
 let touchStartDist = 0, touchStartScale = 1, isTouchPanning = false, isTouchPainting = false;
 let lastTouchX = 0, lastTouchY = 0, touchMoved = false, wasMultiTouch = false, paintDelayTimer = null, pendingPaintTarget = null;
 
 mapContainer.addEventListener('touchstart', (e) => {
-    if (isModalCooldown() || isTouchOnUIButton(e.target)) return;
+    if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
 
     if (mapTouches.length === 1) {
@@ -1265,7 +1286,7 @@ mapContainer.addEventListener('touchstart', (e) => {
 }, { passive: true });
 
 mapContainer.addEventListener('touchmove', (e) => {
-    if (isModalCooldown()) return;
+    if (isAnyOverlayOpen() || isModalCooldown() || isTouchOnUIButton(e.target)) return;
     const mapTouches = Array.from(e.touches).filter(t => t.identifier !== joyTouchId);
 
     if (mapTouches.length === 1) {

@@ -48,6 +48,7 @@ body { background: var(--bg-dark); color: var(--text-main); display: flex; heigh
     display: flex; flex-direction: column; z-index: 10; box-shadow: 4px 0 15px rgba(0,0,0,0.7);
 }
 .header {
+    height: 48px; min-height: 48px;
     padding: 10px 12px; border-bottom: 1px solid var(--border-gold);
     background: linear-gradient(180deg, #342c22 0%, #262019 100%);
     display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -246,6 +247,7 @@ canvas { display: block; position: absolute; top: 0; left: 0; }
 .modal-overlay {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
     z-index: 1500; align-items: center; justify-content: center; padding: 12px;
+    touch-action: none;
 }
 .modal {
     background: var(--panel-bg); border: 2px solid var(--border-gold); border-radius: 8px;
