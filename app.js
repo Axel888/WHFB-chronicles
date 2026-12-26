@@ -1374,9 +1374,9 @@ mapContainer.addEventListener(
             if (state.mode === 'view') {
                 isTouchPanning = true;
             } else if (state.mode === 'fill') {
-                if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
+                if (state.activeEra === 'all') return showToast(t('toastSelectEraForFill'));
                 if (state.fillAction === 'add' && !state.selectedFaction) {
-                    showToast('Выберите фракцию в меню (☰)');
+                    showToast(t('toastSelectFacMob'));
                     if (sidebarEl) {
                         sidebarEl.classList.add('open');
                         const sb = document.getElementById('statusBar');

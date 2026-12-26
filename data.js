@@ -231,10 +231,10 @@ async function saveState() {
 async function linkAutoSaveFile() {
     if (window.location.protocol.startsWith('http')) {
         await saveState();
-        showToast('Автосохранение уже работает автоматически в warhammer_chronicles_auto.json');
+        showToast(t('toastAutoSaveOk'));
         return;
     }
-    showToast('Запустите программу через «Летопись Старого Света.exe», чтобы включить автосохранение в файл.');
+    showToast(t('toastAutoSaveExe'));
 }
 
 function showToast(msg) {
