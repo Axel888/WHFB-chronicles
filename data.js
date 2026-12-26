@@ -1,3 +1,8 @@
+/* ==========================================================================
+ * Проект: Летопись Старого Света (WHFB Chronicles)
+ * Автор: AxelXander (https://github.com/AxelXander/WHFB-chronicles)
+ * Все права на интерфейс, компиляцию карты и исходный код принадлежат автору.
+ * ========================================================================== */
 const MAP_IMAGE_SRC = 'map_base_hq.webp';
 
 const DEFAULT_ERAS = [
@@ -196,4 +201,13 @@ function hideToast() {
         clearTimeout(box._timer);
         box.style.display = 'none';
     }
+}
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }

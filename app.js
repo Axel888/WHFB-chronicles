@@ -431,7 +431,7 @@ function renderFactions() {
 
         const item = document.createElement('div');
         item.className = 'list-item' + (state.selectedFaction === f.id ? ' selected' : '');
-        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${f.color}"></div><span title="${f.name}">${f.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
+        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${escapeHtml(f.color)}"></div><span title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
         item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openFactionModal(f); };
         item.onclick = () => {
             state.selectedFaction = (state.selectedFaction === f.id) ? null : f.id;
@@ -698,7 +698,7 @@ function renderPins() {
         el.className = 'pin' + (shouldDim && pin.faction !== state.selectedFaction ? ' dimmed' : '');
         el.dataset.xp = pin.xPercent;
         el.dataset.yp = pin.yPercent;
-        el.innerHTML = `<div class="pin-badge" style="background:${fac.color}">🚩 ${pin.name}</div><div class="pin-tail" style="border-top-color:${fac.color}"></div>`;
+        el.innerHTML = `<div class="pin-badge" style="background:${escapeHtml(fac.color)}">🚩 ${escapeHtml(pin.name)}</div><div class="pin-tail" style="border-top-color:${escapeHtml(fac.color)}"></div>`;
 
         el.onmousedown = (e) => {
             if (e.button === 0) {
@@ -767,7 +767,7 @@ function renderPinsList() {
         const fac = state.factions.find(f => f.id === pin.faction) || state.factions[0];
         const item = document.createElement('div');
         item.className = 'list-item';
-        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${fac.color}"></div><span title="Найти на карте">${pin.name}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
+        item.innerHTML = `<div class="item-info"><div class="color-dot" style="background:${escapeHtml(fac.color)}"></div><span title="Найти на карте">${escapeHtml(pin.name)}</span></div><div class="item-actions"><span class="edit-btn" title="Редактировать">✎</span></div>`;
         item.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditPinModal(pin); };
         item.onclick = () => {
             focusOnPin(pin);
@@ -799,7 +799,7 @@ function renderPinErasChecklist(selectedIds) {
     box.innerHTML = '';
     state.eras.forEach(era => {
         const lbl = document.createElement('label');
-        lbl.innerHTML = `<input type="checkbox" value="${era.id}" ${selectedIds.includes(era.id) ? 'checked' : ''}> ${era.name}`;
+        lbl.innerHTML = `<input type="checkbox" value="${escapeHtml(era.id)}" ${selectedIds.includes(era.id) ? 'checked' : ''}> ${escapeHtml(era.name)}`;
         box.appendChild(lbl);
     });
 }
