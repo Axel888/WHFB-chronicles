@@ -533,10 +533,16 @@ function clampPan() {
     const marginX = vw * 0.12;
     const marginY = vh * 0.12;
 
+    const isDesktopSidebarOpen = (typeof IS_MOBILE === 'undefined' || !IS_MOBILE) &&
+        !document.body.classList.contains('sidebar-collapsed');
+    const sidebarPad = isDesktopSidebarOpen ? 385 : 0;
+
     if (mw <= vw) {
-        panX = (vw - mw) / 2;
+        const minX = Math.min((vw - mw) / 2, vw - mw - marginX);
+        const maxX = Math.max((vw - mw) / 2, sidebarPad);
+        panX = Math.min(Math.max(panX, minX), maxX);
     } else {
-        panX = Math.min(Math.max(panX, vw - mw - marginX), marginX);
+        panX = Math.min(Math.max(panX, vw - mw - marginX), Math.max(marginX, sidebarPad));
     }
 
     if (mh <= vh) {
