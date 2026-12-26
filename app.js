@@ -511,8 +511,8 @@ function syncOverlayPositions() {
     document.querySelectorAll('#pinsLayer .pin').forEach(el => {
         const xp = parseFloat(el.dataset.xp);
         const yp = parseFloat(el.dataset.yp);
-        el.style.left = (panX + (xp / 100) * w * scale) + 'px';
-        el.style.top = (panY + (yp / 100) * h * scale) + 'px';
+        el.style.left = Math.round(panX + (xp / 100) * w * scale) + 'px';
+        el.style.top = Math.round(panY + (yp / 100) * h * scale) + 'px';
     });
     document.querySelectorAll('#labelsLayer .map-label').forEach(el => {
         const xp = parseFloat(el.dataset.xp);
@@ -698,7 +698,7 @@ function renderPins() {
         el.className = 'pin' + (shouldDim && pin.faction !== state.selectedFaction ? ' dimmed' : '');
         el.dataset.xp = pin.xPercent;
         el.dataset.yp = pin.yPercent;
-        el.innerHTML = `<div class="pin-badge" style="background:${escapeHtml(fac.color)}">🚩 ${escapeHtml(pin.name)}</div><div class="pin-tail" style="border-top-color:${escapeHtml(fac.color)}"></div>`;
+        el.innerHTML = `<div class="pin-badge" style="background:${escapeHtml(fac.color)}"><span class="pin-ico">🚩</span><span>${escapeHtml(pin.name)}</span></div><div class="pin-tail" style="border-top-color:${escapeHtml(fac.color)}"></div>`;
 
         el.onmousedown = (e) => {
             if (e.button === 0) {
