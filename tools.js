@@ -34,12 +34,12 @@ function undo() {
     if (!state.history.length) return;
     state.redoStack.push(getSnapshot());
     applySnapshot(state.history.pop());
-    showToast('Действие отменено');
+    showToast(t('toastUndone'));
 }
 
 function redo() {
     if (!state.redoStack.length) return;
     state.history.push(getSnapshot());
     applySnapshot(state.redoStack.pop());
-    showToast('Действие возвращено');
+    showToast(t('toastRedone'));
 }

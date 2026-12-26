@@ -70,9 +70,10 @@ async function init() {
     await loadLayersFromDB();
     if (IS_MOBILE) {
         const legEra = state.eras.find((e) => e.id === 'era_legends');
-        if (legEra && legEra.name.includes('(')) legEra.name = 'Время легенд';
+        if (legEra && legEra.name.includes('(')) legEra.name = currentLang === 'en' ? 'Time of Legends' : 'Время легенд';
     }
     migrateDefaultFactionColors();
+    applyStaticTranslations();
     renderEras();
     renderFactions();
     renderPins();
@@ -84,18 +85,23 @@ async function init() {
     }
 
     if (IS_MOBILE) {
-        document.getElementById('statusBar').textContent = '1 палец — двигать карту, 2 пальца — масштаб';
-        const fillHint = document.querySelector('#fillBox div:last-child');
-        if (fillHint) fillHint.textContent = 'Нажмите или проведите пальцем по регионам';
-        document.querySelectorAll('.section-title span').forEach((sp) => {
-            sp.textContent = sp.textContent.replace(' (1–4)', '').replace(' (ПКМ — ред.)', '');
-        });
+        document.getElementById('statusBar').textContent = t('statusMobView');
+        const fillHint = document.getElementById('fillHintText');
+        if (fillHint) fillHint.dataset.i18n = 'fillHintMobile';
+        const toolsTitle = document.getElementById('secToolsTitle');
+        if (toolsTitle) toolsTitle.dataset.i18n = 'secToolsMobile';
+        applyStaticTranslations();
+    }
+
+    if (!localStorage.getItem('wh_lang_chosen')) {
+        const wModal = document.getElementById('welcomeLangModal');
+        if (wModal) wModal.style.display = 'flex';
     }
 
     const img = new Image();
     img.onload = () => setupCanvases(img);
     img.onerror = () => {
-        document.getElementById('statusBar').textContent = 'Файл карты не найден';
+        document.getElementById('statusBar').textContent = t('mapNotFound');
     };
     const activeMapSrc = IS_MOBILE ? 'map_base_mob.webp' : MAP_IMAGE_SRC;
     img.src = activeMapSrc;
@@ -237,7 +243,7 @@ function renderEras() {
 
     const allOpt = document.createElement('option');
     allOpt.value = 'all';
-    allOpt.textContent = '🌐 Все эпохи (обзор)';
+    allOpt.textContent = t('allErasOption');
     if (state.activeEra === 'all') allOpt.selected = true;
     sel.appendChild(allOpt);
 
@@ -269,7 +275,7 @@ function switchEra() {
 function openEraModal(isEdit) {
     state.editingEraMode = isEdit;
     const era = state.eras.find((e) => e.id === state.activeEra);
-    document.getElementById('eraModalTitle').textContent = isEdit ? 'Переименовать эпоху' : 'Новая эпоха';
+    document.getElementById('eraModalTitle').textContent = isEdit ? t('modalEraTitleEdit') : t('modalEraTitleNew');
     document.getElementById('eraNameInput').value = isEdit && era ? era.name : '';
     document.getElementById('eraModal').style.display = 'flex';
     if (!IS_MOBILE) document.getElementById('eraNameInput').focus();
@@ -293,9 +299,9 @@ function saveEra() {
 }
 
 function confirmDeleteEra() {
-    if (state.eras.length <= 1) return showToast('Нельзя удалить последнюю эпоху');
+    if (state.eras.length <= 1) return showToast(t('toastLastEra'));
     const era = state.eras.find((e) => e.id === state.activeEra);
-    openConfirm(`Удалить эпоху «${era.name}» и её заливку?`, () => {
+    openConfirm(t('confirmDelEra', { name: era.name }), () => {
         pushHistory();
         delete state.eraProvinces[state.activeEra];
         state.eras = state.eras.filter((e) => e.id !== state.activeEra);
@@ -303,7 +309,7 @@ function confirmDeleteEra() {
         saveState();
         renderEras();
         switchEra();
-        showToast('Эпоха удалена');
+        showToast(t('toastEraDeleted'));
     });
 }
 
@@ -317,7 +323,7 @@ let strokeHistorySaved = false;
 
 function applyProvinceAction(provId, isSingleClick = false) {
     if (state.mode !== 'fill') return;
-    if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
+    if (state.activeEra === 'all') return showToast(t('toastSelectEraForFill'));
 
     if (!state.eraProvinces[state.activeEra]) state.eraProvinces[state.activeEra] = {};
     const map = state.eraProvinces[state.activeEra];
@@ -336,7 +342,7 @@ function applyProvinceAction(provId, isSingleClick = false) {
 
     if (!state.selectedFaction) {
         if (isSingleClick) {
-            showToast(IS_MOBILE ? 'Выберите фракцию в меню (☰)' : 'Выберите фракцию в списке слева');
+            showToast(IS_MOBILE ? t('toastSelectFacMob') : t('toastSelectFacDesk'));
             if (IS_MOBILE && sidebarEl) sidebarEl.classList.add('open');
         }
         return;
@@ -377,9 +383,9 @@ function initProvincesLayer(w, h) {
             if (IS_MOBILE || state.mode !== 'fill') return;
             if (e.button === 0) {
                 e.stopPropagation();
-                if (state.activeEra === 'all') return showToast('Выберите конкретную эпоху для заливки');
+                if (state.activeEra === 'all') return showToast(t('toastSelectEraForFill'));
                 if (state.fillAction === 'add' && !state.selectedFaction)
-                    return showToast('Выберите фракцию в списке слева');
+                    return showToast(t('toastSelectFacDesk'));
                 strokeHistorySaved = false;
                 isPaintingProvinces = true;
                 applyProvinceAction(prov.id, true);
@@ -491,7 +497,7 @@ function renderFactions() {
 
 function openFactionModal(faction = null) {
     state.editingFactionId = faction ? faction.id : null;
-    document.getElementById('factionModalTitle').textContent = faction ? 'Редактировать фракцию' : 'Новая фракция';
+    document.getElementById('factionModalTitle').textContent = faction ? t('modalFacTitleEdit') : t('modalFacTitleNew');
     document.getElementById('facNameInput').value = faction ? faction.name : '';
     document.getElementById('facColorInput').value = faction ? faction.color : '#d97706';
     document.getElementById('deleteFactionBtn').style.display = faction ? 'block' : 'none';
@@ -518,15 +524,15 @@ function saveFaction() {
     renderVectorProvinces();
     renderPins();
     closeModal('factionModal');
-    showToast(isEdit ? 'Фракция обновлена' : 'Фракция добавлена');
+    showToast(isEdit ? t('toastFacUpdated') : t('toastFacAdded'));
 }
 
 function deleteCurrentFaction() {
     const id = state.editingFactionId;
     if (!id) return;
-    if (state.factions.length <= 1) return showToast('Нельзя удалить последнюю фракцию');
+    if (state.factions.length <= 1) return showToast(t('toastLastFac'));
     const fac = state.factions.find((f) => f.id === id);
-    openConfirm(`Удалить фракцию «${fac.name}» и стереть её заливку со всех эпох?`, () => {
+    openConfirm(t('confirmDelFac', { name: fac.name }), () => {
         pushHistory();
         Object.keys(state.eraProvinces).forEach((eraId) => {
             const map = state.eraProvinces[eraId];
@@ -542,7 +548,7 @@ function deleteCurrentFaction() {
         renderVectorProvinces();
         renderPins();
         closeModal('factionModal');
-        showToast('Фракция удалена');
+        showToast(t('toastFacDeleted'));
     });
 }
 
@@ -554,9 +560,7 @@ function setMode(newMode) {
     document.body.classList.toggle('tool-active', newMode !== 'view');
     if (IS_MOBILE) {
         document.getElementById('statusBar').textContent =
-            newMode === 'view'
-                ? '1 палец — двигать карту, 2 пальца — масштаб'
-                : 'Стик — двигать карту, удержание — перенос метки';
+            newMode === 'view' ? t('statusMobView') : t('statusMobTool');
     }
     document.getElementById('fillBox').style.display = newMode === 'fill' ? 'block' : 'none';
     renderLabels();
@@ -719,7 +723,7 @@ window.addEventListener('mouseup', () => {
         if (dragMoved) {
             saveState();
             showToast(
-                draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена',
+                draggedItem.el.classList.contains('pin') ? t('toastPinPosSaved') : t('toastLabelPosSaved'),
             );
         }
         draggedItem = null;
@@ -728,12 +732,12 @@ window.addEventListener('mouseup', () => {
 });
 
 function confirmClearEraPaint() {
-    openConfirm('Очистить заливку текущей эпохи?', () => {
+    openConfirm(t('confirmClearPaint'), () => {
         pushHistory();
         delete state.eraProvinces[state.activeEra];
         renderVectorProvinces();
         saveState();
-        showToast('Заливка текущей эпохи очищена');
+        showToast(t('toastPaintCleared'));
     });
 }
 
@@ -784,7 +788,7 @@ function renderPins() {
                     if (draggedItem && draggedItem.obj === pin) {
                         isDragArmed = true;
                         el.classList.add('highlight');
-                        showToast('Перетащите флажок в нужное место');
+                        showToast(t('toastDragPin'));
                     }
                 }, 280);
             }
@@ -808,7 +812,7 @@ function renderPins() {
                         dragOffsetY = (pin.yPercent / 100) * baseCanvas.height - touchMapY;
                         el.classList.add('highlight');
                         if (navigator.vibrate) navigator.vibrate(25);
-                        showToast('Перетащите флажок в нужное место');
+                        showToast(t('toastDragPin'));
                     }
                 }, 220);
             }
@@ -881,7 +885,7 @@ function renderPinErasChecklist(selectedIds) {
 function openNewPinModal(xPercent, yPercent) {
     state.editingPinId = null;
     state.pendingCoords = { xPercent, yPercent };
-    document.getElementById('modalTitle').textContent = 'Новый флажок';
+    document.getElementById('modalTitle').textContent = t('modalPinTitleNew');
     document.getElementById('pinName').value = '';
     document.getElementById('pinFaction').value = state.selectedFaction || state.factions[0].id;
     document.getElementById('pinBook').value = '';
@@ -896,7 +900,7 @@ function openNewPinModal(xPercent, yPercent) {
 
 function openEditPinModal(pin) {
     state.editingPinId = pin.id;
-    document.getElementById('modalTitle').textContent = 'Карточка события';
+    document.getElementById('modalTitle').textContent = t('modalPinTitleEdit');
     document.getElementById('pinName').value = pin.name;
     document.getElementById('pinFaction').value = pin.faction;
     document.getElementById('pinBook').value = pin.book;
@@ -909,9 +913,9 @@ function openEditPinModal(pin) {
 
 function savePin() {
     const name = document.getElementById('pinName').value.trim();
-    if (!name) return showToast('Введите имя персонажа или события');
+    if (!name) return showToast(t('toastEnterPinName'));
     const checkedEras = Array.from(document.querySelectorAll('#pinErasList input:checked')).map((cb) => cb.value);
-    if (!checkedEras.length) return showToast('Выберите хотя бы одну эпоху');
+    if (!checkedEras.length) return showToast(t('toastSelectOneEra'));
 
     pushHistory();
     const data = {
@@ -932,17 +936,17 @@ function savePin() {
     saveState();
     renderPins();
     closeModal('pinModal');
-    showToast(isEditPin ? 'Флажок обновлён' : 'Флажок добавлен');
+    showToast(isEditPin ? t('toastPinUpdated') : t('toastPinAdded'));
 }
 
 function deleteCurrentPin() {
-    openConfirm('Удалить этот флажок?', () => {
+    openConfirm(t('confirmDelPin'), () => {
         pushHistory();
         state.pins = state.pins.filter((p) => p.id !== state.editingPinId);
         saveState();
         renderPins();
         closeModal('pinModal');
-        showToast('Флажок удалён');
+        showToast(t('toastPinDeleted'));
     });
 }
 
@@ -971,7 +975,7 @@ function renderLabels() {
                         if (draggedItem && draggedItem.obj === lbl) {
                             isDragArmed = true;
                             el.style.opacity = '0.75';
-                            showToast('Перетащите подпись в нужное место');
+                            showToast(t('toastDragLabel'));
                         }
                     }, 280);
                 }
@@ -995,7 +999,7 @@ function renderLabels() {
                             dragOffsetY = (lbl.yPercent / 100) * baseCanvas.height - touchMapY;
                             el.classList.add('highlight');
                             if (navigator.vibrate) navigator.vibrate(25);
-                            showToast('Перетащите подпись в нужное место');
+                            showToast(t('toastDragLabel'));
                         }
                     }, 220);
                 }
@@ -1013,7 +1017,7 @@ function renderLabels() {
 function openNewLabelModal(xPercent, yPercent) {
     state.editingLabelId = null;
     state.pendingCoords = { xPercent, yPercent };
-    document.getElementById('labelModalTitle').textContent = 'Новое название региона';
+    document.getElementById('labelModalTitle').textContent = t('modalLabelTitleNew');
     document.getElementById('labelTextInput').value = '';
     document.getElementById('labelSizeInput').value = 14;
     document.getElementById('deleteLabelBtn').style.display = 'none';
@@ -1023,7 +1027,7 @@ function openNewLabelModal(xPercent, yPercent) {
 
 function openEditLabelModal(lbl) {
     state.editingLabelId = lbl.id;
-    document.getElementById('labelModalTitle').textContent = 'Редактировать название';
+    document.getElementById('labelModalTitle').textContent = t('modalLabelTitleEdit');
     document.getElementById('labelTextInput').value = lbl.text;
     document.getElementById('labelSizeInput').value = lbl.size || 14;
     document.getElementById('deleteLabelBtn').style.display = 'block';
@@ -1035,7 +1039,7 @@ function saveLabel() {
     const text = document.getElementById('labelTextInput').value.trim();
     const size = parseInt(document.getElementById('labelSizeInput').value) || 14;
 
-    if (!text) return showToast('Введите название региона');
+    if (!text) return showToast(t('toastEnterLabel'));
     pushHistory();
     const isEditLabel = Boolean(state.editingLabelId);
     if (isEditLabel) {
@@ -1050,17 +1054,17 @@ function saveLabel() {
     saveState();
     renderLabels();
     closeModal('labelModal');
-    showToast(isEditLabel ? 'Подпись обновлена' : 'Подпись добавлена');
+    showToast(isEditLabel ? t('toastLabelUpdated') : t('toastLabelAdded'));
 }
 
 function deleteCurrentLabel() {
-    openConfirm('Удалить это название региона?', () => {
+    openConfirm(t('confirmDelLabel'), () => {
         pushHistory();
         state.labels = state.labels.filter((x) => x.id !== state.editingLabelId);
         saveState();
         renderLabels();
         closeModal('labelModal');
-        showToast('Подпись удалена');
+        showToast(t('toastLabelDeleted'));
     });
 }
 
@@ -1089,9 +1093,9 @@ function importData(event) {
             renderEras();
             renderFactions();
             switchEra();
-            showToast('Файл настроек загружен');
+            showToast(t('toastJsonLoaded'));
         } catch (err) {
-            showToast('Ошибка при чтении файла');
+            showToast(t('toastJsonError'));
         }
     };
     reader.readAsText(file);
@@ -1143,7 +1147,7 @@ window.addEventListener(
         };
         if (modeKeys[e.code]) {
             if (modeKeys[e.code] === 'fill' && state.activeEra === 'all') {
-                showToast('Выберите конкретную эпоху для заливки');
+                showToast(t('toastSelectEraForFill'));
                 return;
             }
             e.preventDefault();
@@ -1547,7 +1551,7 @@ mapContainer.addEventListener('touchend', (e) => {
         if (dragMoved) {
             saveState();
             showToast(
-                draggedItem.el.classList.contains('pin') ? 'Позиция флажка сохранена' : 'Позиция подписи сохранена',
+                draggedItem.el.classList.contains('pin') ? t('toastPinPosSaved') : t('toastLabelPosSaved'),
             );
         }
         draggedItem = null;

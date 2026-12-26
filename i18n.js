@@ -117,6 +117,8 @@ const I18N_DICT = {
         toastAutoSaveOk: 'Автосохранение уже работает автоматически в warhammer_chronicles_auto.json',
         toastAutoSaveExe:
             'Запустите программу через «Летопись Старого Света.exe», чтобы включить автосохранение в файл.',
+        toastUndone: 'Действие отменено',
+        toastRedone: 'Действие возвращено',
         editBtnTitle: 'Редактировать',
         findPinTitle: 'Найти на карте',
         joyTitle: 'Джойстик перемещения карты',
@@ -235,6 +237,8 @@ const I18N_DICT = {
         toastJsonError: 'Error reading file',
         toastAutoSaveOk: 'Autosave is active in warhammer_chronicles_auto.json',
         toastAutoSaveExe: 'Launch via "Летопись Старого Света.exe" to enable file autosave.',
+        toastUndone: 'Action undone',
+        toastRedone: 'Action redone',
         editBtnTitle: 'Edit',
         findPinTitle: 'Locate on map',
         joyTitle: 'Map navigation joystick',
@@ -411,10 +415,45 @@ function setLanguage(lang, applyPresetData = false) {
 
 function toggleLanguage() {
     const next = currentLang === 'ru' ? 'en' : 'ru';
-    const hasCustomEdits =
-        state.eras.some((e) => !['era_legends', 'era_karl', 'era_endtimes'].includes(e.id)) ||
-        state.pins.some((p) => p.id > 100);
-    setLanguage(next, !hasCustomEdits);
+    const targetPresets = getLocalizedPresets(next);
+    const isMob = typeof IS_MOBILE !== 'undefined' && IS_MOBILE;
+
+    state.eras.forEach((e) => {
+        const stdRu = DEFAULT_ERAS.find((x) => x.id === e.id);
+        const stdEn = targetPresets.eras.find((x) => x.id === e.id);
+        if (stdRu && stdEn && (e.name === stdRu.name || e.name === 'Время легенд' || e.name === 'Time of Legends' || e.name === PRESETS_EN.eras[e.id])) {
+            e.name = isMob && e.id === 'era_legends' ? (next === 'en' ? 'Time of Legends' : 'Время легенд') : stdEn.name;
+        }
+    });
+
+    state.factions.forEach((f) => {
+        const stdRu = DEFAULT_FACTIONS.find((x) => x.id === f.id);
+        const stdEn = targetPresets.factions.find((x) => x.id === f.id);
+        if (stdRu && stdEn && (f.name === stdRu.name || f.name === PRESETS_EN.factions[f.id])) {
+            f.name = stdEn.name;
+        }
+    });
+
+    state.pins.forEach((p) => {
+        const stdRu = DEFAULT_PINS.find((x) => x.id === p.id);
+        const stdEn = targetPresets.pins.find((x) => x.id === p.id);
+        if (stdRu && stdEn && (p.name === stdRu.name || (PRESETS_EN.pins[p.id] && p.name === PRESETS_EN.pins[p.id].name))) {
+            p.name = stdEn.name;
+            p.book = stdEn.book;
+            p.notes = stdEn.notes;
+        }
+    });
+
+    state.labels.forEach((l) => {
+        const stdRu = DEFAULT_LABELS.find((x) => x.id === l.id);
+        const stdEn = targetPresets.labels.find((x) => x.id === l.id);
+        if (stdRu && stdEn && (l.text === stdRu.text || l.text === PRESETS_EN.labels[l.id])) {
+            l.text = stdEn.text;
+        }
+    });
+
+    if (typeof saveState === 'function') saveState();
+    setLanguage(next, false);
 }
 
 function confirmWelcomeLang(lang) {
